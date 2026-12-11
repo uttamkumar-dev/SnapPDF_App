@@ -1,4 +1,4 @@
-name: Build SnapPDF APK
+name: Build Signed Release APK
 on: [push]
 jobs:
   build:
@@ -19,8 +19,15 @@ jobs:
           cp icon.png assets/icon-foreground.png
           cp icon.png assets/icon-background.png
           npx @capacitor/assets generate --android
-      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - name: Generate Keystore and Build Release APK
+        run: |
+          keytool -genkey -v -keystore snappdf-release.keystore -alias snappdf -keyalg RSA -keysize 2048 -validity 10000 -storepass SnapPDF2026 -keypass SnapPDF2026 -dname "CN=Uttam Kumar, OU=Dev, O=SnapPDF, L=Noida, S=UP, C=IN"
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/snappdf-release.keystore -Pandroid.injected.signing.store.password=SnapPDF2026 -Pandroid.injected.signing.key.alias=snappdf -Pandroid.injected.signing.key.password=SnapPDF2026
       - uses: actions/upload-artifact@v4
         with:
-          name: SnapPDF-Lite-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: SnapPDF-Release-APK-and-Key
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            snappdf-release.keystore
