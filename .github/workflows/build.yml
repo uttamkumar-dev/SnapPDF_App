@@ -13,6 +13,12 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
       - run: npm install && npx cap add android && npx cap sync
+      - run: |
+          mkdir -p assets
+          cp icon.png assets/icon-only.png
+          cp icon.png assets/icon-foreground.png
+          cp icon.png assets/icon-background.png
+          npx @capacitor/assets generate --android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
