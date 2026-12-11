@@ -11,6 +11,7 @@
   p { margin: 0 0 16px; font-size: 13px; color: #6b7280; }
   input, select, button { width: 100%; padding: 12px; margin-bottom: 12px; border-radius: 10px; border: 1px solid #d1d5db; font-size: 15px; box-sizing: border-box; }
   button { background: #0284c7; color: #fff; font-weight: bold; border: none; }
+  #shareBtn { background: #16a34a; display: none; margin-top: 8px; }
   #status { font-size: 14px; font-weight: bold; color: #059669; text-align: center; margin-top: 8px; }
 </style>
 </head>
@@ -26,23 +27,45 @@
   <input type="number" id="targetKB" value="50" placeholder="Target KB (e.g. 50)">
   <button id="convertBtn" type="button">⚡ Abhi Convert Karein</button>
   <div id="status"></div>
+  <button id="shareBtn" type="button">📤 Share File (WhatsApp / Other)</button>
 </div>
 
 <script>
+let lastSavedUri = '';
+let lastFileName = '';
+
 async function saveToPhone(base64Data, fileName) {
   const cap = window.Capacitor;
   if (cap && cap.Plugins && cap.Plugins.Filesystem) {
     const fs = cap.Plugins.Filesystem;
-    await fs.writeFile({
+    const res = await fs.writeFile({
       path: fileName,
       data: base64Data,
       directory: 'DOCUMENTS'
     });
+    lastSavedUri = res.uri;
+    lastFileName = fileName;
+    document.getElementById('shareBtn').style.display = 'block';
     alert('✅ Saved in Documents: ' + fileName);
   } else {
     alert('⚠️ Filesystem plugin missing!');
   }
 }
+
+document.getElementById('shareBtn').addEventListener('click', async () => {
+  const cap = window.Capacitor;
+  if (cap && cap.Plugins && cap.Plugins.Share && lastSavedUri) {
+    try {
+      await cap.Plugins.Share.share({
+        title: lastFileName,
+        url: lastSavedUri,
+        dialogTitle: 'File Share Karein'
+      });
+    } catch (e) {
+      alert('Share cancelled or error: ' + e.message);
+    }
+  }
+});
 
 function compressImage(file, targetKB) {
   return new Promise((resolve, reject) => {
@@ -144,6 +167,7 @@ document.getElementById('convertBtn').addEventListener('click', async () => {
   const mode = document.getElementById('mode').value;
   const kb = parseInt(document.getElementById('targetKB').value) || 50;
   const st = document.getElementById('status');
+  document.getElementById('shareBtn').style.display = 'none';
 
   if (!files.length) {
     st.innerText = '⚠️ Pehle photo select karein!';
