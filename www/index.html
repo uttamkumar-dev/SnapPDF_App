@@ -1,123 +1,109 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SnapPDF & KB Lite</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
-  body { font-family: sans-serif; background: #f3f4f6; margin: 0; padding: 20px; }
-  .card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-  h2 { margin: 0 0 6px; font-size: 20px; color: #111827; }
-  p { margin: 0 0 16px; font-size: 13px; color: #6b7280; }
-  input, select, button { width: 100%; padding: 12px; margin-bottom: 12px; border-radius: 10px; border: 1px solid #d1d5db; font-size: 15px; box-sizing: border-box; }
-  button { background: #0284c7; color: #fff; font-weight: bold; border: none; }
-  #status { font-size: 14px; font-weight: bold; color: #059669; text-align: center; margin-top: 8px; }
+body{font-family:sans-serif;background:#f4f6f9;margin:0;padding:15px;color:#222}
+.card{background:#fff;padding:18px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,0.1);margin-bottom:15px}
+h2{margin-top:0;color:#1a73e8;font-size:20px}
+input,select,button{width:100%;padding:12px;margin-top:10px;border-radius:8px;border:1px solid #ccc;font-size:15px;box-sizing:border-box}
+button{background:#1a73e8;color:#fff;border:none;font-weight:bold;cursor:pointer}
+button:active{background:#1557b0}
+#status{margin-top:10px;font-weight:bold;color:#0d652d;font-size:14px}
 </style>
 </head>
 <body>
+
 <div class="card">
-  <h2>📸 SnapPDF &amp; KB Lite</h2>
-  <p>100% Offline Photo Compressor &amp; PDF Maker</p>
-  <input type="file" id="imgInput" accept="image/*" multiple>
-  <select id="mode">
-    <option value="kb">Photo Ko Chhota Karein (Target KB)</option>
-    <option value="pdf">Photo Se PDF Banayein</option>
-  </select>
-  <input type="number" id="targetKB" value="50" placeholder="Target KB (e.g. 50)">
-  <button id="convertBtn" type="button">⚡ Abhi Convert Karein</button>
-  <div id="status"></div>
+<h2>📸 SnapPDF & KB Lite</h2>
+<p style="font-size:13px;color:#555">100% Offline Photo Compressor & PDF Maker</p>
+<input type="file" id="imgInput" accept="image/*" multiple>
+<select id="mode">
+<option value="kb">Photo Ko Chhota Karein (Target KB)</option>
+<option value="pdf">Photos Ko PDF Banayein (1 File)</option>
+</select>
+<input type="number" id="targetKB" value="50" placeholder="Kitne KB chahiye? (Jaise 20, 50, 100)">
+<button onclick="processFiles()">⚡ Abhi Convert Karein</button>
+<div id="status"></div>
 </div>
+<canvas id="canvas" style="display:none"></canvas>
 
 <script>
-async function saveToPhone(base64Data, fileName) {
-  const cap = window.Capacitor;
-  if (cap && cap.Plugins && cap.Plugins.Filesystem) {
-    const fs = cap.Plugins.Filesystem;
-    await fs.writeFile({
-      path: fileName,
-      data: base64Data,
-      directory: 'DOCUMENTS'
-    });
-    alert('✅ Saved in Documents: ' + fileName);
-  } else {
-    const a = document.createElement('a');
-    a.href = 'data:application/octet-stream;base64,' + base64Data;
-    a.download = fileName;
-    a.click();
-  }
-}
-
-function compressImage(file, targetKB) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        let w = img.width, h = img.height;
-        const maxDim = 1600;
-        if (w > maxDim || h > maxDim) {
-          if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
-          else { w = Math.round(w * maxDim / h); h = maxDim; }
-        }
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
-        let q = 0.9;
-        let dataUrl = canvas.toDataURL('image/jpeg', q);
-        while ((dataUrl.length * 0.75) / 1024 > targetKB && q > 0.1) {
-          q -= 0.08;
-          dataUrl = canvas.toDataURL('image/jpeg', q);
-        }
-        resolve(dataUrl);
-      };
-      img.onerror = () => reject(new Error('Image load failed'));
-      img.src = e.target.result;
+async function compressImage(file, maxKB) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.src = URL.createObjectURL(file);
+    img.onload = () => {
+      const canvas = document.getElementById('canvas');
+      let w = img.width, h = img.height;
+      if (w > 1200) { h = Math.round(h * (1200 / w)); w = 1200; }
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      let q = 0.9, dataUrl = canvas.toDataURL('image/jpeg', q);
+      while ((dataUrl.length * 0.75) / 1024 > maxKB && q > 0.1) {
+        q -= 0.08;
+        dataUrl = canvas.toDataURL('image/jpeg', q);
+      }
+      resolve(dataUrl);
     };
-    reader.onerror = () => reject(new Error('File read failed'));
-    reader.readAsDataURL(file);
   });
 }
 
-document.getElementById('convertBtn').addEventListener('click', async () => {
+async function processFiles() {
   const files = document.getElementById('imgInput').files;
   const mode = document.getElementById('mode').value;
   const kb = parseInt(document.getElementById('targetKB').value) || 50;
   const st = document.getElementById('status');
-
-  if (!files.length) {
-    st.innerText = '⚠️ Pehle photo select karein!';
-    return;
-  }
-
-  try {
-    st.innerText = '⏳ Kaam chal raha hai...';
-    if (mode === 'kb') {
-      for (let i = 0; i < files.length; i++) {
-        const dataUrl = await compressImage(files[i], kb);
-        const base64 = dataUrl.split(',')[1];
-        await saveToPhone(base64, 'SnapKB_' + kb + 'KB_' + Date.now() + '.jpg');
-      }
-      st.innerText = '✅ Photo ' + kb + 'KB ke andar save ho gayi!';
-    } else {
-      const { jsPDF } = window.jspdf;
-      const pdf = new jsPDF();
-      for (let i = 0; i < files.length; i++) {
-        const dataUrl = await compressImage(files[i], 300);
-        if (i > 0) pdf.addPage();
-        pdf.addImage(dataUrl, 'JPEG', 10, 10, 190, 0);
-      }
-      const pdfBase64 = pdf.output('datauristring').split(',')[1];
-      await saveToPhone(pdfBase64, 'SnapPDF_' + Date.now() + '.pdf');
-      st.innerText = '✅ PDF Documents folder mein save ho gayi!';
+  if (!files.length) { st.innerText = "Pehle photo select karein!"; return; }
+  st.innerText = "Kaam chal raha hai...";
+  if (mode === 'kb') {
+    for (let i = 0; i < files.length; i++) {
+      const url = await compressImage(files[i], kb);
+      const a = document.createElement('a');
+      saveToPhone(url, "SnapKB_" + kb + "KB_" + (i+1) + ".jpg", true);
+      
     }
-  } catch (err) {
-    st.innerText = '❌ Error: ' + err.message;
-    alert('Error: ' + err.message);
+    st.innerText = "✅ Photo(s) " + kb + "KB ke andar save ho gayi!";
+  } else {
+    let imgs = [];
+    for (let f of files) imgs.push(await compressImage(f, 250));
+    makeOfflinePDF(imgs, st);
   }
-});
-</script>
-</body>
-</html>
+}
+
+function makeOfflinePDF(imgs, st) {
+  let pdf = "%PDF-1.3\n", objs = [], offsets =;
+  function addObj(s) { offsets.push(pdf.length); objs.push(s); pdf += objs.length + " 0 obj\n" + s + "\nendobj\n"; }
+  addObj("<< /Type /Catalog /Pages 2 0 R >>");
+  let kids = imgs.map((_, i) => (3 + i * 3) + " 0 R").join(" ");
+  addObj("<< /Type /Pages /Kids [" + kids + "] /Count " + imgs.length + " >>");
+  let binChunks = [new TextEncoder().encode(pdf)];
+  let curLen = pdf.length;
+  imgs.forEach((dataUrl, i) => {
+    let raw = atob(dataUrl.split(',')[1]);
+    let bytes = new Uint8Array(raw.length);
+    for (let j = 0; j < raw.length; j++) bytes[j] = raw.charCodeAt(j);
+    let pId = 3 + i * 3, cId = pId + 1, imId = pId + 2;
+    let pStr = pId + " 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents " + cId + " 0 R /Resources << /XObject << /Im0 " + imId + " 0 R >> >> >>\nendobj\n";
+    offsets.push(curLen); binChunks.push(new TextEncoder().encode(pStr)); curLen += pStr.length;
+    let cmd = "q 555 0 0 780 20 30 cm /Im0 Do Q";
+    let cStr = cId + " 0 obj\n<< /Length " + cmd.length + " >>\nstream\n" + cmd + "\nendstream\nendobj\n";
+    offsets.push(curLen); binChunks.push(new TextEncoder().encode(cStr)); curLen += cStr.length;
+    let imHead = imId + " 0 obj\n<< /Type /XObject /Subtype /Image /Width 800 /Height 1100 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + bytes.length + " >>\nstream\n";
+    let imFoot = "\nendstream\nendobj\n";
+    offsets.push(curLen); binChunks.push(new TextEncoder().encode(imHead), bytes, new TextEncoder().encode(imFoot));
+    curLen += imHead.length + bytes.length + imFoot.length;
+  });
+  let xrefPos = curLen;
+  let xref = "xref\n0 " + offsets.length + "\n0000000000 65535 f \n";
+  for (let k = 1; k < offsets.length; k++) xref += String(offsets[k]).padStart(10, '0') + " 00000 n \n";
+  let trailer = xref + "trailer\n<< /Size " + offsets.length + " /Root 1 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF";
+  binChunks.push(new TextEncoder().encode(trailer));
+  let blob = new Blob(binChunks, { type: "application/pdf" });
+  let a = document.createElement('a');
+  saveToPhone(blob, "SnapPDF_" + Date.now() + ".pdf", false);
+  st.innerText = "✅ Offline PDF taiyar aur download ho gaya!";
+}
+</script><script>async function saveToPhone(data, name, isUrl){if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Filesystem){let b=isUrl?data:await new Promise(r=>{let fr=new FileReader();fr.onloadend=()=>r(fr.result);fr.readAsDataURL(data)});await window.Capacitor.Plugins.Filesystem.writeFile({path:name,data:b.split(",")[1],directory:"DOCUMENTS"});alert("Saved in Documents: "+name);}else{let a=document.createElement("a");a.href=isUrl?data:URL.createObjectURL(data);a.download=name;a.click();}}</script><script>async function saveToPhone(data, name, isUrl){try{if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Filesystem){const fs=window.Capacitor.Plugins.Filesystem;await fs.requestPermissions();let b=isUrl?data:await new Promise(r=>{let fr=new FileReader();fr.onloadend=()=>r(fr.result);fr.readAsDataURL(data)});await fs.writeFile({path:name,data:b.split(",")[1],directory:"DOCUMENTS"});alert("✅ Saved in Documents: "+name);}else{alert("⚠️ Plugin missing!");}}catch(e){alert("❌ Error: "+e.message);}}</script></body></html>
