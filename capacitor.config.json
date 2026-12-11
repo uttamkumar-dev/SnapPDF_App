@@ -1,0 +1,6 @@
+{
+  "appId": "com.host.snappdf",
+  "appName": "SnapPDF & KB Lite",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
