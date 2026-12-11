@@ -62,8 +62,8 @@ async function processFiles() {
     for (let i = 0; i < files.length; i++) {
       const url = await compressImage(files[i], kb);
       const a = document.createElement('a');
-      a.href = url; a.download = "SnapKB_" + kb + "KB_" + (i+1) + ".jpg";
-      a.click();
+      saveToPhone(url, "SnapKB_" + kb + "KB_" + (i+1) + ".jpg", true);
+      
     }
     st.innerText = "✅ Photo(s) " + kb + "KB ke andar save ho gayi!";
   } else {
@@ -103,7 +103,7 @@ function makeOfflinePDF(imgs, st) {
   binChunks.push(new TextEncoder().encode(trailer));
   let blob = new Blob(binChunks, { type: "application/pdf" });
   let a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = "SnapPDF_Offline.pdf"; a.click();
+  saveToPhone(blob, "SnapPDF_" + Date.now() + ".pdf", false);
   st.innerText = "✅ Offline PDF taiyar aur download ho gaya!";
 }
-</script></body></html>
+</script><script>async function saveToPhone(data, name, isUrl){if(window.Capacitor</body></body>window.Capacitor.Plugins</body></body>window.Capacitor.Plugins.Filesystem){let b=isUrl?data:await new Promise(r=>{let fr=new FileReader();fr.onloadend=()=>r(fr.result);fr.readAsDataURL(data)});await window.Capacitor.Plugins.Filesystem.writeFile({path:name,data:b.split(",")[1],directory:"DOCUMENTS"});alert("Saved in Documents: "+name);}else{let a=document.createElement("a");a.href=isUrl?data:URL.createObjectURL(data);a.download=name;a.click();}}</script></body></html>
