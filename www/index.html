@@ -2,284 +2,410 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>SnapPDF & KB Lite</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>SnapPDF - All PDF Tools</title>
 <script src="js/pdf-lib.min.js"></script>
 <script src="js/pdf.min.js"></script>
 <script src="js/encrypt.js"></script>
 <style>
+:root{--bg:#f1f5f9;--card:#ffffff;--txt:#0f172a;--sub:#64748b;--bdr:#e2e8f0;--red:#e5322d;--soft:#f8fafc}
+body.dark{--bg:#0f172a;--card:#1e293b;--txt:#f8fafc;--sub:#94a3b8;--bdr:#334155;--soft:#0f172a}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
-body{background:#f4f5f7;color:#1e293b;padding-bottom:30px}
-.topbar{background:#e5322d;color:#fff;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(229,50,45,.25);position:sticky;top:0;z-index:50}
-.topbar h1{font-size:19px;font-weight:700;letter-spacing:.2px}
-.badge{background:rgba(255,255,255,.2);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600}
-.container{max-width:540px;margin:0 auto;padding:16px}
-.sec-title{font-size:14px;font-weight:700;color:#64748b;margin:6px 0 12px;text-transform:uppercase;letter-spacing:.5px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{background:#fff;border-radius:14px;padding:16px 14px;box-shadow:0 2px 6px rgba(0,0,0,.05);border:1px solid #eef0f4;cursor:pointer;transition:.15s;display:flex;flex-direction:column;gap:8px}
-.card:active{transform:scale(.97);background:#fff5f5}
-.ico{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:700}
-.card h3{font-size:15px;font-weight:700;color:#0f172a}
-.card p{font-size:12px;color:#64748b;line-height:1.35}
-.panel{display:none;background:#fff;border-radius:16px;padding:18px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+body{background:var(--bg);color:var(--txt);padding-bottom:58px;transition:.2s}
+.topbar{background:var(--red);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.topbar h1{font-size:17px;font-weight:700}
+.top-btns{display:flex;gap:8px}
+.t-btn{background:rgba(255,255,255,.22);border:none;color:#fff;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;padding:14px}
+.sec{font-size:13px;font-weight:700;color:var(--sub);margin:10px 0;text-transform:uppercase;letter-spacing:.4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:14px 12px;box-shadow:0 2px 6px rgba(0,0,0,.04);cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.card:active{transform:scale(.97)}
+.ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.card h3{font-size:14px;font-weight:700;color:var(--txt)}
+.card p{font-size:11.5px;color:var(--sub);line-height:1.3}
+.panel{display:none;background:var(--card);border:1px solid var(--bdr);border-radius:16px;padding:16px}
 .panel.active{display:block}
-.p-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #f1f5f9}
-.circle-btn{width:40px;height:40px;border-radius:50%;border:none;background:#f1f5f9;color:#1e293b;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
-.circle-btn:active{background:#e2e8f0}
-.dropzone{border:2px dashed #cbd5e1;border-radius:14px;padding:24px 16px;text-align:center;background:#f8fafc;cursor:pointer;margin-bottom:14px}
-.dropzone:active{border-color:#e5322d;background:#fff5f5}
-.input-box{width:100%;padding:12px 14px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:15px;margin:8px 0 14px;outline:none}
-.input-box:focus{border-color:#e5322d}
-.btn-main{width:100%;padding:14px;border:none;border-radius:12px;background:#e5322d;color:#fff;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 10px rgba(229,50,45,.25)}
-.btn-main:disabled{background:#94a3b8;box-shadow:none}
-.list-item{display:flex;align-items:center;justify-content:space-between;background:#f8fafc;padding:10px 12px;border-radius:10px;margin-bottom:8px;border:1px solid #e2e8f0;font-size:13px}
-.mini-btns button{padding:4px 8px;margin-left:4px;border:1px solid #cbd5e1;background:#fff;border-radius:6px;font-size:12px}
-.res-box{display:none;margin-top:18px;padding:16px;background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:14px;text-align:center}
-.res-actions{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px}
-.btn-save{flex:1;padding:14px;border:none;border-radius:12px;background:#16a34a;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
-.btn-wa{background:#25D366;color:#fff;width:48px;height:48px;font-size:20px}
-.btn-del{background:#fee2e2;color:#dc2626;width:48px;height:48px;font-size:18px}
+.p-head{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--bdr)}
+.back-big{width:46px;height:46px;border-radius:12px;border:none;background:var(--soft);color:var(--txt);font-size:22px;font-weight:700;cursor:pointer;flex-shrink:0}
+.drop{border:2px dashed #94a3b8;border-radius:14px;padding:22px 14px;text-align:center;background:var(--soft);cursor:pointer;margin-bottom:12px}
+.tot-bar{background:#eff6ff;color:#1d4ed8;padding:8px 12px;border-radius:10px;font-size:13px;font-weight:700;margin-bottom:10px;display:none}
+.item{display:flex;align-items:center;justify-content:space-between;background:var(--soft);padding:10px;border-radius:10px;margin-bottom:8px;border:1px solid var(--bdr);gap:8px}
+.item-txt{font-size:13px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.m-btns{display:flex;gap:4px;flex-shrink:0}
+.m-btns button{padding:6px 9px;border:1px solid var(--bdr);background:var(--card);color:var(--txt);border-radius:8px;font-size:12px}
+.inp{width:100%;padding:12px;border:1.5px solid var(--bdr);background:var(--soft);color:var(--txt);border-radius:10px;font-size:14px;margin:6px 0 12px}
+.btn-run{width:100%;padding:14px;border:none;border-radius:12px;background:var(--red);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.btn-run:disabled{background:#94a3b8}
+.prog-wrap{display:none;margin:12px 0;background:var(--soft);padding:10px;border-radius:10px;border:1px solid var(--bdr)}
+.prog-bar{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:6px}
+.prog-fill{height:100%;width:0%;background:#16a34a;transition:.2s}
+.res{display:none;margin-top:14px;padding:14px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:14px;color:#14532d}
+.size-cmp{background:#dcfce7;padding:8px;border-radius:8px;font-size:13px;font-weight:700;margin:8px 0;text-align:center}
+.act-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;margin-top:10px}
+.btn-act{padding:12px 6px;border:none;border-radius:10px;font-size:13px;font-weight:700;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px}
+.footer-off{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--bdr);padding:10px;text-align:center;font-size:12px;font-weight:700;color:#16a34a;z-index:40}
+.pg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.pg-card{border:1px solid var(--bdr);border-radius:8px;padding:6px;text-align:center;background:var(--soft);font-size:12px}
+.pg-card img{width:100%;height:90px;object-fit:contain;background:#fff;border-radius:4px}
+canvas.draw{border:2px solid #94a3b8;border-radius:10px;background:#fff;touch-action:none;width:100%;max-width:340px;display:block;margin:8px auto}
 </style>
 </head>
 <body>
 <div class="topbar">
-  <h1>SnapPDF & KB Lite</h1>
-  <span class="badge">v2.0 • 100% Offline</span>
+  <h1>SnapPDF - All PDF Tools</h1>
+  <div class="top-btns">
+    <button class="t-btn" onclick="toggleLang()" id="langBtn">अ / A</button>
+    <button class="t-btn" onclick="toggleDark()" id="darkBtn">🌙</button>
+  </div>
 </div>
-<div class="container">
+<div class="wrap">
   <div id="homeView">
-    <div class="sec-title">इस पर जारी रखें... (Continue to)</div>
+    <div class="sec" data-hi="सरकारी फॉर्म व स्मार्ट टूल्स" data-en="Sarkari Form & Smart Tools">सरकारी फॉर्म व स्मार्ट टूल्स</div>
     <div class="grid">
-      <div class="card" onclick="openTool('kb')">
-        <div class="ico" style="background:#fee2e2;color:#dc2626">🖼️</div>
-        <h3>Photo Compress</h3>
-        <p>फोटो को मनचाहे Target KB में छोटा करें</p>
-      </div>
-      <div class="card" onclick="openTool('img2pdf')">
-        <div class="ico" style="background:#dbeafe;color:#2563eb">📄</div>
-        <h3>Photo to PDF</h3>
-        <p>कई फोटो जोड़ें, री-ऑर्डर करें और PDF बनाएं</p>
-      </div>
-      <div class="card" onclick="openTool('pdf2img')">
-        <div class="ico" style="background:#fef3c7;color:#d97706">📸</div>
-        <h3>PDF to Photo</h3>
-        <p>PDF के हर पेज को JPG फोटो में बदलें</p>
-      </div>
-      <div class="card" onclick="openTool('merge')">
-        <div class="ico" style="background:#dcfce7;color:#16a34a">🔗</div>
-        <h3>Merge PDF</h3>
-        <p>2 या अधिक PDF को जोड़कर एक फाइल बनाएं</p>
-      </div>
-      <div class="card" onclick="openTool('compress')">
-        <div class="ico" style="background:#f3e8ff;color:#9333ea">🗜️</div>
-        <h3>Compress PDF</h3>
-        <p>भारी PDF फाइल का साइज कम करें</p>
-      </div>
-      <div class="card" onclick="openTool('protect')">
-        <div class="ico" style="background:#e0f2fe;color:#0284c7">🔒</div>
-        <h3>Protect PDF</h3>
-        <p>PDF में पासवर्ड लगाकर सुरक्षित करें</p>
-      </div>
+      <div class="card" onclick="openTool('sarkari')"><div class="ico" style="background:#fef3c7">🏛️</div><h3>Sarkari Form</h3><p>UP Police, SSC, Railway, UP Board साइज</p></div>
+      <div class="card" onclick="openTool('wa_pdf')"><div class="ico" style="background:#dcfce7">💬</div><h3>WhatsApp PDF</h3><p>1 क्लिक में PDF को 1MB से कम करें</p></div>
+      <div class="card" onclick="openTool('aadhaar')"><div class="ico" style="background:#fee2e2">🪪</div><h3>Aadhaar Mask</h3><p>पहले 8 नंबर छिपाएं, आखिरी 4 दिखाएं</p></div>
+      <div class="card" onclick="openTool('passport')"><div class="ico" style="background:#e0f2fe">👔</div><h3>Passport 2x2"</h3><p>2x2 इंच पासपोर्ट फोटो व बॉर्डर बनाएं</p></div>
+      <div class="card" onclick="openTool('scan')"><div class="ico" style="background:#f3e8ff">📷</div><h3>Scanner Camera</h3><p>कैमरे से खींचकर साफ Scan बनाएं</p></div>
+      <div class="card" onclick="openTool('sign')"><div class="ico" style="background:#fce7f3">✍️</div><h3>PDF Signature</h3><p>PDF पर अपना डिजिटल साइन लगाएं</p></div>
+    </div>
+    <div class="sec" style="margin-top:16px" data-hi="मुख्य PDF व फोटो टूल्स" data-en="All PDF & Photo Tools">मुख्य PDF व फोटो टूल्स</div>
+    <div class="grid">
+      <div class="card" onclick="openTool('kb')"><div class="ico" style="background:#fee2e2">🖼️</div><h3>Photo Compress</h3><p>मनचाहे Target KB में फोटो छोटा करें</p></div>
+      <div class="card" onclick="openTool('img2pdf')"><div class="ico" style="background:#dbeafe">📄</div><h3>Photo to PDF</h3><p>फोटो चुनें, री-ऑर्डर करें और PDF बनाएं</p></div>
+      <div class="card" onclick="openTool('pdf2img')"><div class="ico" style="background:#fef3c7">📸</div><h3>PDF to Photo</h3><p>PDF के सभी पेज एक साथ JPG बनाएं</p></div>
+      <div class="card" onclick="openTool('merge')"><div class="ico" style="background:#dcfce7">🔗</div><h3>Merge PDF</h3><p>कई PDF को जोड़कर एक फाइल बनाएं</p></div>
+      <div class="card" onclick="openTool('compress')"><div class="ico" style="background:#f3e8ff">🗜️</div><h3>Compress PDF</h3><p>भारी PDF फाइल का साइज कम करें</p></div>
+      <div class="card" onclick="openTool('protect')"><div class="ico" style="background:#e0f2fe">🔒</div><h3>Protect PDF</h3><p>PDF में पासवर्ड लगाकर लॉक करें</p></div>
+      <div class="card" onclick="openTool('del_pg')"><div class="ico" style="background:#ffe4e6">✂️</div><h3>PDF Page Delete</h3><p>PDF में से कोई भी पेज हटाएं</p></div>
+    </div>
+    <div id="recentSec" style="display:none;margin-top:16px">
+      <div class="sec">Recent Files (हाल की फाइलें)</div>
+      <div id="recentList"></div>
     </div>
   </div>
+
   <div id="toolPanel" class="panel">
     <div class="p-head">
-      <button class="circle-btn" onclick="goHome()">←</button>
-      <div><h2 id="pTitle" style="font-size:18px">Tool</h2><p id="pSub" style="font-size:12px;color:#64748b"></p></div>
+      <button class="back-big" onclick="goHome()">←</button>
+      <div><h2 id="pTitle" style="font-size:17px">Tool</h2><p id="pSub" style="font-size:12px;color:var(--sub)"></p></div>
     </div>
-    <div class="dropzone" onclick="document.getElementById('fileIn').click()">
-      <div style="font-size:30px;margin-bottom:6px">📁</div>
+    <div class="drop" onclick="document.getElementById('fileIn').click()">
+      <div style="font-size:28px">📁</div>
       <strong id="dropTxt">फाइल चुनने के लिए यहाँ टैप करें</strong>
-      <p id="dropHint" style="font-size:12px;color:#64748b;margin-top:4px"></p>
+      <p id="dropHint" style="font-size:12px;color:var(--sub);margin-top:4px"></p>
       <input type="file" id="fileIn" style="display:none" onchange="handleFiles(this.files)">
     </div>
+    <div id="totBar" class="tot-bar"></div>
     <div id="fileList"></div>
     <div id="extraBox"></div>
-    <button id="runBtn" class="btn-main" onclick="runTool()" disabled>प्रोसेस शुरू करें</button>
-    <div id="resBox" class="res-box">
-      <strong id="resMsg" style="color:#15803d;font-size:15px">✅ फाइल तैयार है!</strong>
-      <div class="res-actions">
-        <button class="circle-btn" onclick="goHome()" title="Back">←</button>
-        <button id="saveBtn" class="btn-save" onclick="triggerSave()">📥 Save</button>
-        <button class="btn-save" style="background:#2563eb" onclick="triggerOpen()">👁️ Open</button>
-        <button id="shareBtn" class="circle-btn btn-wa" onclick="triggerShare()" title="Share">📤</button>
-        <button class="circle-btn btn-del" onclick="resetTool()" title="Delete">🗑️</button>
+    <div id="progWrap" class="prog-wrap">
+      <div id="progTxt" style="font-size:13px;font-weight:700">Processing...</div>
+      <div class="prog-bar"><div id="progFill" class="prog-fill"></div></div>
+    </div>
+    <button id="runBtn" class="btn-run" onclick="runTool()" disabled>प्रोसेस शुरू करें</button>
+
+    <div id="resBox" class="res">
+      <strong id="resMsg" style="font-size:15px">✅ तैयार!</strong>
+      <div id="sizeCmp" class="size-cmp" style="display:none"></div>
+      <label style="font-size:12px;font-weight:700;display:block;margin-top:8px">फाइल का नाम (चाहें तो बदलें या ऐसे ही Save करें):</label>
+      <input type="text" id="renameIn" class="inp" style="background:#fff;color:#0f172a;margin-bottom:8px" placeholder="यहाँ नाम लिखें...">
+      <div class="act-row">
+        <button class="btn-act" style="background:#16a34a" onclick="triggerSave()">⬇️ Save</button>
+        <button class="btn-act" style="background:#2563eb" onclick="triggerOpen()">👁️ Open</button>
+        <button class="btn-act" style="background:#0d9488" onclick="triggerShare()">📤 Share</button>
+        <button class="btn-act" style="background:#dc2626;padding:12px" onclick="askDelete()">🗑️</button>
       </div>
     </div>
   </div>
 </div>
+<div class="footer-off">🟢 Offline Mode On • 100% Safe on Your Phone</div>
 <script>
 if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='js/pdf.worker.min.js';}
-let curTool='', selFiles=[], outItems=[], lastSavedUri='', lastFileName='';
-const toolsMeta={
-  kb:{t:'Photo Compress (KB)',s:'मनचाहे KB में फोटो छोटा करें',acc:'image/*',mul:false,btn:'फोटो Compress करें'},
-  img2pdf:{t:'Photo to PDF',s:'फोटो चुनें, री-ऑर्डर करें और PDF बनाएं',acc:'image/*',mul:true,btn:'PDF बनाएं'},
-  pdf2img:{t:'PDF to Photo',s:'PDF के पेजों को JPG फोटो बनाएं',acc:'application/pdf',mul:false,btn:'JPG फोटो निकालें'},
-  merge:{t:'Merge PDF',s:'2 या अधिक PDF को जोड़कर 1 बनाएं',acc:'application/pdf',mul:true,btn:'PDF मर्ज करें'},
-  compress:{t:'Compress PDF',s:'PDF का साइज कम करें',acc:'application/pdf',mul:false,btn:'PDF छोटा करें'},
-  protect:{t:'Protect PDF',s:'PDF पर पासवर्ड लॉक लगाएं',acc:'application/pdf',mul:false,btn:'पासवर्ड लगाएं'}
+let curTool='', selFiles=[], outItems=[], lastUri='', lastName='', isEn=false, keepPages=[], sigPad=null, maskBox={x:20,y:45,w:55,h:14};
+const meta={
+  sarkari:{t:'Sarkari Form Mode',s:'UP Police, SSC, Railway, UP Board के अनुसार सेट करें',acc:'image/*',mul:false,btn:'फॉर्म फोटो तैयार करें'},
+  wa_pdf:{t:'WhatsApp PDF (<1MB)',s:'PDF को 1MB से कम करके भेजने लायक बनाएं',acc:'application/pdf',mul:false,btn:'WhatsApp PDF बनाएं'},
+  aadhaar:{t:'Aadhaar Mask',s:'पहले 8 नंबर छिपाएं, आखिरी 4 दिखाएं',acc:'image/*',mul:false,btn:'Aadhaar Mask सेव करें'},
+  passport:{t:'Passport 2x2" Photo',s:'2x2 इंच पासपोर्ट फोटो व साफ बॉर्डर बनाएं',acc:'image/*',mul:false,btn:'Passport Photo बनाएं'},
+  scan:{t:'Scanner Camera',s:'कैमरे से डॉक्यूमेंट खींचकर साफ Scan बनाएं',acc:'image/*',mul:false,btn:'Clean Scan बनाएं',cam:true},
+  sign:{t:'PDF Signature',s:'PDF पेज पर अपना साइन लगाएं',acc:'application/pdf',mul:false,btn:'Signature लगाकर PDF बनाएं'},
+  kb:{t:'Photo Compress (KB)',s:'मनचाहे Target KB में फोटो छोटा करें',acc:'image/*',mul:false,btn:'फोटो Compress करें'},
+  img2pdf:{t:'Photo to PDF',s:'फोटो चुनें, री-ऑर्डर करें और HD PDF बनाएं',acc:'image/*',mul:true,btn:'HD PDF बनाएं'},
+  pdf2img:{t:'PDF to Photo',s:'PDF के सभी पेज एक साथ JPG बनाएं',acc:'application/pdf',mul:false,btn:'All Pages to JPG बनाएं'},
+  merge:{t:'Merge PDF',s:'कई PDF को जोड़कर एक फाइल बनाएं',acc:'application/pdf',mul:true,btn:'Merge PDF करें'},
+  compress:{t:'Compress PDF',s:'भारी PDF का साइज कम करें',acc:'application/pdf',mul:false,btn:'PDF छोटा करें'},
+  protect:{t:'Protect PDF',s:'PDF पर पासवर्ड लॉक लगाएं',acc:'application/pdf',mul:false,btn:'पासवर्ड लगाएं'},
+  del_pg:{t:'PDF Page Delete',s:'PDF में से अनचाहे पेज हटाएं',acc:'application/pdf',mul:false,btn:'चुने हुए पेज रखें व PDF बनाएं'}
 };
+function toggleDark(){document.body.classList.toggle('dark');document.getElementById('darkBtn').innerText=document.body.classList.contains('dark')?'☀️':'🌙';}
+function toggleLang(){
+  isEn=!isEn;
+  document.querySelectorAll('[data-hi]').forEach(el=>{el.innerText=isEn?el.dataset.en:el.dataset.hi;});
+}
+function fmtSz(b){return b>=1048576?(b/1048576).toFixed(2)+' MB':Math.max(1,Math.round(b/1024))+' KB';}
 function openTool(id){
-  curTool=id; selFiles=[]; outItems=[]; lastSavedUri='';
-  const m=toolsMeta[id];
+  curTool=id; selFiles=[]; outItems=[]; lastUri=''; keepPages=[];
+  const m=meta[id];
   document.getElementById('homeView').style.display='none';
   document.getElementById('toolPanel').classList.add('active');
   document.getElementById('pTitle').innerText=m.t;
   document.getElementById('pSub').innerText=m.s;
   document.getElementById('runBtn').innerText=m.btn;
+  document.getElementById('progWrap').style.display='none';
+  document.getElementById('resBox').style.display='none';
   const fi=document.getElementById('fileIn');
   fi.value=''; fi.accept=m.acc; fi.multiple=m.mul;
+  if(m.cam) fi.setAttribute('capture','environment'); else fi.removeAttribute('capture');
+  document.getElementById('dropTxt').innerText=m.cam?'📷 कैमरा खोलने के लिए यहाँ टैप करें':'📁 फाइल चुनने के लिए यहाँ टैप करें';
   document.getElementById('dropHint').innerText=m.mul?'एक साथ कई फाइलें चुन सकते हैं':'एक फाइल चुनें';
-  const eb=document.getElementById('extraBox');
-  if(id==='kb') eb.innerHTML='<label style="font-size:13px;font-weight:600">Target Size (KB):</label><input type="number" id="kbVal" class="input-box" value="50" min="5">';
-  else if(id==='compress') eb.innerHTML='<label style="font-size:13px;font-weight:600">Compression Quality:</label><select id="qVal" class="input-box"><option value="0.5">Medium (Recommended)</option><option value="0.3">High Compression (Small Size)</option><option value="0.75">Low Compression (High Quality)</option></select>';
-  else if(id==='protect') eb.innerHTML='<label style="font-size:13px;font-weight:600">नया पासवर्ड (Password):</label><input type="text" id="pwdVal" class="input-box" placeholder="जैसे: 123456 या Host@2026">';
-  else eb.innerHTML='';
+  const eb=document.getElementById('extraBox'); eb.innerHTML='';
+  if(id==='kb') eb.innerHTML='<label style="font-size:13px;font-weight:700">Target Size (KB):</label><input type="number" id="kbVal" class="inp" value="50" min="5">';
+  else if(id==='sarkari') eb.innerHTML='<label style="font-size:13px;font-weight:700">परीक्षा / फॉर्म चुनें:</label><select id="examSel" class="inp"><option value="up_p">UP Police (Photo: 45 KB • 350x450)</option><option value="up_s">UP Police Signature (15 KB • 300x100)</option><option value="ssc">SSC Exam (Photo: 35 KB • 300x400)</option><option value="rly">Railway RRB (Photo: 40 KB • 320x400)</option><option value="upb">UP Board (Photo: 30 KB • 250x300)</option></select>';
+  else if(id==='compress') eb.innerHTML='<label style="font-size:13px;font-weight:700">Compression Level:</label><select id="qVal" class="inp"><option value="0.6">Medium (Clear & Balanced)</option><option value="0.4">High Compression (Small Size)</option><option value="0.78">Low Compression (HD)</option></select>';
+  else if(id==='protect') eb.innerHTML='<label style="font-size:13px;font-weight:700">नया पासवर्ड (Password):</label><input type="text" id="pwdVal" class="inp" placeholder="जैसे: 123456 या Host@2026">';
+  else if(id==='passport') eb.innerHTML='<label style="font-size:13px;font-weight:700">फोटो बॉर्डर चुनें:</label><select id="bdrSel" class="inp"><option value="white">सफेद बॉर्डर (White Border)</option><option value="black">काला पतला बॉर्डर (Black Border)</option><option value="none">बिना बॉर्डर (No Border)</option></select>';
+  else if(id==='scan') eb.innerHTML='<label style="font-size:13px;font-weight:700">Scan मोड चुनें:</label><select id="scanSel" class="inp"><option value="bw">Black & White Document Scan (Saaf)</option><option value="sharp">Magic Color Enhance (HD)</option></select>';
+  else if(id==='sign') eb.innerHTML='<label style="font-size:13px;font-weight:700">नीचे बॉक्स में उंगली से अपना Signature करें:</label><canvas id="sigCvs" class="draw" width="320" height="120"></canvas><button type="button" onclick="clearSig()" style="padding:6px 12px;border-radius:8px;border:1px solid #94a3b8;background:#fff;font-size:12px;margin-bottom:10px">Clear Signature</button>';
+  if(id==='sign') setTimeout(initSig,50);
   renderList();
 }
-function goHome(){document.getElementById('toolPanel').classList.remove('active');document.getElementById('homeView').style.display='block';}
-function resetTool(){openTool(curTool);}
-function handleFiles(fl){
+function initSig(){
+  const c=document.getElementById('sigCvs'); if(!c)return;
+  const ctx=c.getContext('2d'); ctx.lineWidth=3; ctx.lineCap='round'; ctx.strokeStyle='#0f172a';
+  let dr=false;
+  const pos=e=>{const r=c.getBoundingClientRect();const t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*(c.width/r.width),y:(t.clientY-r.top)*(c.height/r.height)};};
+  c.onpointerdown=e=>{dr=true;const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);};
+  c.onpointermove=e=>{if(!dr)return;const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();};
+  c.onpointerup=()=>{dr=false;};
+}
+function clearSig(){const c=document.getElementById('sigCvs');if(c)c.getContext('2d').clearRect(0,0,c.width,c.height);}
+function goHome(){document.getElementById('toolPanel').classList.remove('active');document.getElementById('homeView').style.display='block';renderRecent();}
+function askDelete(){if(confirm('Kya sach me hatana hai? (Haan / Nahi)'))openTool(curTool);}
+async function handleFiles(fl){
   const arr=Array.from(fl);
-  if(toolsMeta[curTool].mul) selFiles=selFiles.concat(arr); else selFiles=arr.slice(0,1);
+  if(meta[curTool].mul) selFiles=selFiles.concat(arr); else selFiles=arr.slice(0,1);
   renderList();
+  if(curTool==='del_pg'&&selFiles[0]) await loadDelPages(selFiles[0]);
+  if(curTool==='aadhaar'&&selFiles[0]) await setupAadhaarUI(selFiles[0]);
 }
-function moveFile(i,d){
-  const j=i+d; if(j<0||j>=selFiles.length)return;
-  [selFiles[i],selFiles[j]]=[selFiles[j],selFiles[i]]; renderList();
-}
-function delFile(i){selFiles.splice(i,1); renderList();}
+function moveFile(i,d){const j=i+d;if(j<0||j>=selFiles.length)return;[selFiles[i],selFiles[j]]=[selFiles[j],selFiles[i]];renderList();}
+function delFile(i){if(confirm('Kya sach me hatana hai?')){selFiles.splice(i,1);renderList();}}
 function renderList(){
-  const box=document.getElementById('fileList');
-  box.innerHTML=selFiles.map((f,i)=>`<div class="list-item"><span>${i+1}. ${f.name.slice(0,22)} (${Math.round(f.size/1024)}KB)</span><div class="mini-btns">${selFiles.length>1?`<button onclick="moveFile(${i},-1)">↑</button><button onclick="moveFile(${i},1)">↓</button>`:''}<button onclick="delFile(${i})" style="color:#dc2626">✕</button></div></div>`).join('');
+  const box=document.getElementById('fileList'), tb=document.getElementById('totBar');
+  if(selFiles.length>0){
+    const tot=selFiles.reduce((a,b)=>a+b.size,0);
+    tb.style.display='block'; tb.innerText='Total: '+selFiles.length+' Files - '+fmtSz(tot);
+  }else tb.style.display='none';
+  box.innerHTML=selFiles.map((f,i)=>`<div class="item"><div class="item-txt">File ${i+1} - ${fmtSz(f.size)}<br><span style="font-size:11px;color:var(--sub)">${f.name}</span></div><div class="m-btns">${selFiles.length>1?`<button onclick="moveFile(${i},-1)">↑</button><button onclick="moveFile(${i},1)">↓</button>`:''}<button onclick="delFile(${i})" style="color:#dc2626">✕</button></div></div>`).join('');
   document.getElementById('runBtn').disabled=(curTool==='merge'?selFiles.length<2:selFiles.length<1);
   document.getElementById('resBox').style.display='none';
 }
 
-async function fileToDataURL(f){return new Promise(r=>{const rd=new FileReader();rd.onload=()=>r(rd.result);rd.readAsDataURL(f);});}
-async function toHDJpeg(file,q=0.94,maxDim=2400){
-  const url=await fileToDataURL(file);
-  const img=new Image(); await new Promise(r=>{img.onload=r;img.src=url;});
-  let w=img.width, h=img.height;
-  if(Math.max(w,h)>maxDim){const r=maxDim/Math.max(w,h);w=Math.round(w*r);h=Math.round(h*r);}
-  const c=document.createElement('canvas'); c.width=w; c.height=h;
-  const ctx=c.getContext('2d'); ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
-  ctx.drawImage(img,0,0,w,h);
+async function fileToUrl(f){return new Promise(r=>{const rd=new FileReader();rd.onload=()=>r(rd.result);rd.readAsDataURL(f);});}
+function bytesB64(u8){let s='';for(let i=0;i<u8.length;i++)s+=String.fromCharCode(u8[i]);return btoa(s);}
+function setProg(pct,txt){const w=document.getElementById('progWrap');w.style.display='block';document.getElementById('progFill').style.width=pct+'%';document.getElementById('progTxt').innerText=txt;}
+async function toHDJpeg(f,q=0.94,maxD=2400){
+  const u=await fileToUrl(f);const im=new Image();await new Promise(r=>{im.onload=r;im.src=u;});
+  let w=im.width,h=im.height;if(Math.max(w,h)>maxD){const r=maxD/Math.max(w,h);w=Math.round(w*r);h=Math.round(h*r);}
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(im,0,0,w,h);
   return c.toDataURL('image/jpeg',q);
 }
-async function compressToKB(file,targetKB){
-  const url=await fileToDataURL(file);
-  const img=new Image(); await new Promise(r=>{img.onload=r;img.src=url;});
-  const c=document.createElement('canvas'); const ctx=c.getContext('2d');
-  ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
-  let scale=1, q=0.95, res=url;
-  for(let step=0;step<16;step++){
-    c.width=Math.max(120,Math.round(img.width*scale));
-    c.height=Math.max(120,Math.round(img.height*scale));
-    ctx.drawImage(img,0,0,c.width,c.height);
-    res=c.toDataURL('image/jpeg',q);
-    const kb=Math.round((res.length*3/4)/1024);
-    if(kb<=targetKB) break;
-    if(q>0.55) q-=0.08; else scale*=0.86;
+async function compressKB(f,tKB,fixW=0,fixH=0){
+  const u=await fileToUrl(f);const im=new Image();await new Promise(r=>{im.onload=r;im.src=u;});
+  const c=document.createElement('canvas');const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+  let sc=1,q=0.95,res=u;
+  for(let s=0;s<16;s++){
+    c.width=fixW||Math.max(100,Math.round(im.width*sc));
+    c.height=fixH||Math.max(100,Math.round(im.height*sc));
+    x.drawImage(im,0,0,c.width,c.height);res=c.toDataURL('image/jpeg',q);
+    if(Math.round((res.length*3/4)/1024)<=tKB)break;
+    if(q>0.48)q-=0.09;else if(!fixW)sc*=0.85;else q-=0.08;
   }
   return res;
 }
-function bytesToB64(u8){let s='';for(let i=0;i<u8.length;i++)s+=String.fromCharCode(u8[i]);return btoa(s);}
+async function loadDelPages(f){
+  const eb=document.getElementById('extraBox');eb.innerHTML='<p style="font-size:13px;font-weight:700">पेज लोड हो रहे हैं...</p>';
+  const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+  keepPages=Array.from({length:pdf.numPages},(_,i)=>i);
+  let h='<p style="font-size:13px;font-weight:700;margin-bottom:6px">जिन पेजों को हटाना है उन्हें Uncheck करें:</p><div class="pg-grid">';
+  for(let i=1;i<=pdf.numPages;i++){
+    const pg=await pdf.getPage(i);const vp=pg.getViewport({scale:0.4});
+    const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+    await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+    h+=`<label class="pg-card"><img src="${c.toDataURL()}"><br><input type="checkbox" checked onchange="togPg(${i-1},this.checked)"> Page ${i}</label>`;
+  }
+  eb.innerHTML=h+'</div>';
+}
+function togPg(idx,chk){if(chk){if(!keepPages.includes(idx))keepPages.push(idx);}else keepPages=keepPages.filter(x=>x!==idx);}
+async function setupAadhaarUI(f){
+  const u=await fileToUrl(f);
+  document.getElementById('extraBox').innerHTML=`<p style="font-size:12px;font-weight:700">काले बॉक्स को आधार के पहले 8 अंकों पर सेट करें:</p><img src="${u}" style="width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin:6px 0"><label style="font-size:12px">ऊपर-नीचे (Y): <input type="range" id="aadY" min="5" max="90" value="55" style="width:100%"></label><label style="font-size:12px">बाएं-दाएं (X): <input type="range" id="aadX" min="5" max="70" value="22" style="width:100%"></label>`;
+}
+
 async function runTool(){
-  const btn=document.getElementById('runBtn'); btn.disabled=true; btn.innerText='प्रोसेस हो रहा है...';
-  outItems=[];
+  const btn=document.getElementById('runBtn');btn.disabled=true;outItems=[];
+  const origBytes=selFiles.reduce((a,b)=>a+b.size,0);
   try{
     const ts=Date.now();
     if(curTool==='kb'){
-      const kb=parseInt(document.getElementById('kbVal').value)||50;
-      const d=await compressToKB(selFiles[0],kb);
-      outItems.push({name:'SnapKB_'+ts+'.jpg',b64:d.split(',')[1],mime:'image/jpeg',url:d});
-    } else if(curTool==='img2pdf'){
+      setProg(50,'Photo Compress हो रही है...');
+      const d=await compressKB(selFiles[0],parseInt(document.getElementById('kbVal').value)||50);
+      outItems.push({name:'File_KB_'+ts+'.jpg',b64:d.split(',')[1],mime:'image/jpeg',url:d});
+    }else if(curTool==='sarkari'){
+      setProg(50,'Sarkari Form साइज बन रहा है...');
+      const v=document.getElementById('examSel').value;
+      const cfg={up_p:[45,350,450],up_s:[15,300,100],ssc:[35,300,400],rly:[40,320,400],upb:[30,250,300]}[v];
+      const d=await compressKB(selFiles[0],cfg[0],cfg[1],cfg[2]);
+      outItems.push({name:'Sarkari_Form_'+ts+'.jpg',b64:d.split(',')[1],mime:'image/jpeg',url:d});
+    }else if(curTool==='passport'){
+      setProg(50,'2x2 Passport Photo बन रही है...');
+      const u=await fileToUrl(selFiles[0]);const im=new Image();await new Promise(r=>{im.onload=r;im.src=u;});
+      const c=document.createElement('canvas');c.width=600;c.height=600;const x=c.getContext('2d');
+      x.fillStyle='#ffffff';x.fillRect(0,0,600,600);
+      const bdr=document.getElementById('bdrSel').value,pad=bdr==='none'?0:18;
+      const s=Math.min(im.width,im.height);
+      x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,pad,pad,600-pad*2,600-pad*2);
+      if(bdr==='black'){x.strokeStyle='#000';x.lineWidth=6;x.strokeRect(3,3,594,594);}
+      const d=c.toDataURL('image/jpeg',0.95);
+      outItems.push({name:'Passport_2x2_'+ts+'.jpg',b64:d.split(',')[1],mime:'image/jpeg',url:d});
+    }else if(curTool==='aadhaar'){
+      setProg(50,'Aadhaar Mask हो रहा है...');
+      const u=await fileToUrl(selFiles[0]);const im=new Image();await new Promise(r=>{im.onload=r;im.src=u;});
+      const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');
+      x.drawImage(im,0,0);
+      const xp=(parseInt(document.getElementById('aadX').value)||22)/100,yp=(parseInt(document.getElementById('aadY').value)||55)/100;
+      x.fillStyle='#000000';x.fillRect(im.width*xp,im.height*yp,im.width*0.42,im.height*0.11);
+      const d=c.toDataURL('image/jpeg',0.95);
+      outItems.push({name:'Masked_Aadhaar_'+ts+'.jpg',b64:d.split(',')[1],mime:'image/jpeg',url:d});
+    }else if(curTool==='scan'){
+      setProg(50,'Document Scan साफ हो रहा है...');
+      const u=await fileToUrl(selFiles[0]);const im=new Image();await new Promise(r=>{im.onload=r;im.src=u;});
+      const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');
+      const mode=document.getElementById('scanSel').value;
+      x.filter=mode==='bw'?'grayscale(100%) contrast(185%) brightness(112%)':'contrast(135%) saturate(120%) brightness(105%)';
+      x.drawImage(im,0,0);const d=c.toDataURL('image/jpeg',0.94);
+      outItems.push({name:'Scanned_Doc_'+ts+'.jpg',b64:d.split(',')[1],mime:'image/jpeg',url:d});
+    }else if(curTool==='img2pdf'){
       const doc=await PDFLib.PDFDocument.create();
-      for(const f of selFiles){
-        const d=await toHDJpeg(f,0.94,2400);
-        const jpg=await doc.embedJpg(d);
-        const p=doc.addPage([jpg.width,jpg.height]);
-        p.drawImage(jpg,{x:0,y:0,width:jpg.width,height:jpg.height});
+      for(let i=0;i<selFiles.length;i++){
+        setProg(Math.round(((i+1)/selFiles.length)*100),'Creating PDF... '+(i+1)+'/'+selFiles.length);
+        const jpg=await doc.embedJpg(await toHDJpeg(selFiles[i],0.94,2400));
+        const p=doc.addPage([jpg.width,jpg.height]);p.drawImage(jpg,{x:0,y:0,width:jpg.width,height:jpg.height});
       }
       const b64=await doc.saveAsBase64();
-      outItems.push({name:'SnapPDF_HD_'+ts+'.pdf',b64:b64,mime:'application/pdf',url:'data:application/pdf;base64,'+b64});
-    } else if(curTool==='pdf2img'){
-      const ab=await selFiles[0].arrayBuffer();
-      const pdf=await pdfjsLib.getDocument({data:ab}).promise;
+      outItems.push({name:'Photo_PDF_'+ts+'.pdf',b64:b64,mime:'application/pdf',url:'data:application/pdf;base64,'+b64});
+    }
+    else if(curTool==='pdf2img'){
+      const pdf=await pdfjsLib.getDocument({data:await selFiles[0].arrayBuffer()}).promise;
       for(let i=1;i<=pdf.numPages;i++){
-        const pg=await pdf.getPage(i); const vp=pg.getViewport({scale:2.6});
-        const c=document.createElement('canvas'); c.width=vp.width; c.height=vp.height;
-        const ctx=c.getContext('2d'); ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
-        await pg.render({canvasContext:ctx,viewport:vp}).promise;
-        const d=c.toDataURL('image/jpeg',0.95);
-        outItems.push({name:'Page_HD_'+i+'_'+ts+'.jpg',b64:d.split(',')[1],mime:'image/jpeg',url:d});
+        setProg(Math.round((i/pdf.numPages)*100),'Page to JPG... '+i+'/'+pdf.numPages);
+        const pg=await pdf.getPage(i);const vp=pg.getViewport({scale:2.4});
+        const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+        await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+        const d=c.toDataURL('image/jpeg',0.94);
+        outItems.push({name:'Page_'+i+'_'+ts+'.jpg',b64:d.split(',')[1],mime:'image/jpeg',url:d});
       }
-    } else if(curTool==='merge'){
+    }else if(curTool==='merge'){
       const merged=await PDFLib.PDFDocument.create();
-      for(const f of selFiles){
-        const src=await PDFLib.PDFDocument.load(await f.arrayBuffer());
-        const pages=await merged.copyPages(src,src.getPageIndices());
-        pages.forEach(p=>merged.addPage(p));
+      for(let i=0;i<selFiles.length;i++){
+        setProg(Math.round(((i+1)/selFiles.length)*100),'Merging... '+(i+1)+'/'+selFiles.length);
+        await new Promise(r=>setTimeout(r,15));
+        const src=await PDFLib.PDFDocument.load(await selFiles[i].arrayBuffer());
+        const pgs=await merged.copyPages(src,src.getPageIndices());
+        pgs.forEach(p=>merged.addPage(p));
       }
       const b64=await merged.saveAsBase64();
-      outItems.push({name:'Merged_'+ts+'.pdf',b64:b64,mime:'application/pdf',url:'data:application/pdf;base64,'+b64});
-    } else if(curTool==='compress'){
-      const q=Math.max(0.55,parseFloat(document.getElementById('qVal').value)||0.65);
+      outItems.push({name:'Merged_PDF_'+ts+'.pdf',b64:b64,mime:'application/pdf',url:'data:application/pdf;base64,'+b64});
+    }else if(curTool==='compress'||curTool==='wa_pdf'){
+      const q=curTool==='wa_pdf'?0.42:parseFloat(document.getElementById('qVal').value)||0.6;
+      const sc=curTool==='wa_pdf'?1.25:1.85;
       const pdf=await pdfjsLib.getDocument({data:await selFiles[0].arrayBuffer()}).promise;
-      const outDoc=await PDFLib.PDFDocument.create();
+      const outD=await PDFLib.PDFDocument.create();
       for(let i=1;i<=pdf.numPages;i++){
-        const pg=await pdf.getPage(i); const vp=pg.getViewport({scale:1.9});
-        const c=document.createElement('canvas'); c.width=vp.width; c.height=vp.height;
-        const ctx=c.getContext('2d'); ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
-        await pg.render({canvasContext:ctx,viewport:vp}).promise;
-        const jpg=await outDoc.embedJpg(c.toDataURL('image/jpeg',q));
-        const np=outDoc.addPage([jpg.width,jpg.height]); np.drawImage(jpg,{x:0,y:0,width:jpg.width,height:jpg.height});
+        setProg(Math.round((i/pdf.numPages)*100),'Compressing... '+i+'/'+pdf.numPages);
+        const pg=await pdf.getPage(i);const vp=pg.getViewport({scale:sc});
+        const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+        await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+        const jpg=await outD.embedJpg(c.toDataURL('image/jpeg',q));
+        const np=outD.addPage([jpg.width,jpg.height]);np.drawImage(jpg,{x:0,y:0,width:jpg.width,height:jpg.height});
       }
-      const b64=await outDoc.saveAsBase64();
-      outItems.push({name:'Compressed_Clear_'+ts+'.pdf',b64:b64,mime:'application/pdf',url:'data:application/pdf;base64,'+b64});
-    } else if(curTool==='protect'){
-      const pwd=(document.getElementById('pwdVal').value||'').trim();
-      if(!pwd) throw new Error('कृपया पासवर्ड लिखें');
-      const raw=new Uint8Array(await selFiles[0].arrayBuffer());
-      const mod=window.PdfEncMod||{};
-      const encFn=mod.encryptPDF||(mod.default&&mod.default.encryptPDF)||window.encryptPDF;
-      if(!encFn) throw new Error('Encrypt module ready nahi hai');
-      const encBytes=await encFn(raw,pwd,pwd);
-      const b64=bytesToB64(encBytes);
-      outItems.push({name:'Protected_'+ts+'.pdf',b64:b64,mime:'application/pdf',url:'data:application/pdf;base64,'+b64});
+      const b64=await outD.saveAsBase64();
+      outItems.push({name:(curTool==='wa_pdf'?'WhatsApp_PDF_':'Compressed_PDF_')+ts+'.pdf',b64:b64,mime:'application/pdf',url:'data:application/pdf;base64,'+b64});
+    }else if(curTool==='protect'){
+      setProg(60,'Password लॉक लग रहा है...');
+      const pwd=(document.getElementById('pwdVal').value||'').trim();if(!pwd)throw new Error('कृपया पासवर्ड लिखें');
+      const mod=window.PdfEncMod||{};const fn=mod.encryptPDF||(mod.default&&mod.default.encryptPDF)||window.encryptPDF;
+      const enc=await fn(new Uint8Array(await selFiles[0].arrayBuffer()),pwd,pwd);
+      const b64=bytesB64(enc);
+      outItems.push({name:'Protected_PDF_'+ts+'.pdf',b64:b64,mime:'application/pdf',url:'data:application/pdf;base64,'+b64});
+    }else if(curTool==='del_pg'){
+      if(!keepPages.length)throw new Error('कम से कम 1 पेज रखें');
+      setProg(60,'चुने हुए पेज सेव हो रहे हैं...');
+      const src=await PDFLib.PDFDocument.load(await selFiles[0].arrayBuffer());
+      const outD=await PDFLib.PDFDocument.create();
+      keepPages.sort((a,b)=>a-b);
+      const pgs=await outD.copyPages(src,keepPages);pgs.forEach(p=>outD.addPage(p));
+      const b64=await outD.saveAsBase64();
+      outItems.push({name:'Edited_Pages_'+ts+'.pdf',b64:b64,mime:'application/pdf',url:'data:application/pdf;base64,'+b64});
+    }else if(curTool==='sign'){
+      setProg(60,'PDF पर Signature लग रहा है...');
+      const doc=await PDFLib.PDFDocument.load(await selFiles[0].arrayBuffer());
+      const png=await doc.embedPng(document.getElementById('sigCvs').toDataURL('image/png'));
+      const lastP=doc.getPages()[doc.getPageCount()-1];
+      const {width}=lastP.getSize();
+      lastP.drawImage(png,{x:width-180,y:40,width:140,height:55});
+      const b64=await doc.saveAsBase64();
+      outItems.push({name:'Signed_PDF_'+ts+'.pdf',b64:b64,mime:'application/pdf',url:'data:application/pdf;base64,'+b64});
     }
-    await saveAll();
-    document.getElementById('resMsg').innerText='✅ तैयार! '+outItems.length+' HD फाइल Documents में सेव हो गई';
+    const newBytes=outItems.reduce((a,b)=>a+Math.round(b.b64.length*3/4),0);
+    document.getElementById('resMsg').innerText=curTool==='merge'?'✅ तैयार! 1 Merged PDF बन गई':'✅ तैयार! '+outItems.length+' फाइल बन गई';
+    const scBox=document.getElementById('sizeCmp');
+    if(['kb','compress','wa_pdf','sarkari'].includes(curTool)){scBox.style.display='block';scBox.innerText='Pehle: '+fmtSz(origBytes)+' ➔ Ab: '+fmtSz(newBytes);}else scBox.style.display='none';
+    document.getElementById('renameIn').value=outItems[0].name.replace(/\.(pdf|jpg)$/i,'');
+    await saveFiles();
     document.getElementById('resBox').style.display='block';
   }catch(e){alert('Error: '+e.message);}
-  btn.disabled=false; btn.innerText=toolsMeta[curTool].btn;
+  document.getElementById('progWrap').style.display='none';btn.disabled=false;
 }
-async function saveAll(){
+async function saveFiles(){
   const cap=window.Capacitor;
-  for(const it of outItems){
-    lastFileName=it.name;
+  const custom=(document.getElementById('renameIn').value||'').trim().replace(/[^a-zA-Z0-9_\- ]/g,'_');
+  for(let i=0;i<outItems.length;i++){
+    const it=outItems[i], ext=it.mime==='application/pdf'?'.pdf':'.jpg';
+    const fn=custom?(outItems.length>1?custom+'_'+(i+1)+ext:custom+ext):it.name;
+    lastName=fn;
     if(cap&&cap.Plugins&&cap.Plugins.Filesystem){
-      const r=await cap.Plugins.Filesystem.writeFile({path:it.name,data:it.b64,directory:'DOCUMENTS'});
-      lastSavedUri=r.uri;
-    }else{lastSavedUri=it.url;}
+      const r=await cap.Plugins.Filesystem.writeFile({path:fn,data:it.b64,directory:'DOCUMENTS'});
+      lastUri=r.uri;
+    }else lastUri=it.url;
+    addRecent(fn,fmtSz(Math.round(it.b64.length*3/4)));
   }
 }
-async function triggerSave(){await saveAll();alert('✅ Documents फोल्डर में सेव हो गया: '+lastFileName);}
+async function triggerSave(){await saveFiles();alert('✅ Documents फोल्डर में सेव हो गया:
+'+lastName);}
 async function triggerOpen(){
   const cap=window.Capacitor;
-  if(cap&&cap.Plugins&&cap.Plugins.Share&&lastSavedUri){
-    try{await cap.Plugins.Share.share({title:lastFileName,url:lastSavedUri,dialogTitle:'Open With (PDF Viewer / Gallery)'});}catch(e){}
-  }else if(outItems[0]){window.open(outItems[0].url,'_blank');}
+  if(cap&&cap.Plugins&&cap.Plugins.Share&&lastUri){try{await cap.Plugins.Share.share({title:lastName,url:lastUri,dialogTitle:'Open With'});}catch(e){}}
+  else if(outItems[0])window.open(outItems[0].url,'_blank');
 }
 async function triggerShare(){
   const cap=window.Capacitor;
-  if(cap&&cap.Plugins&&cap.Plugins.Share&&lastSavedUri){
-    try{await cap.Plugins.Share.share({title:lastFileName,url:lastSavedUri,dialogTitle:'File Share Karein'});}catch(e){}
-  }else if(outItems[0]){
-    const a=document.createElement('a');a.href=outItems[0].url;a.download=outItems[0].name;a.click();
-  }
+  if(cap&&cap.Plugins&&cap.Plugins.Share&&lastUri){try{await cap.Plugins.Share.share({title:lastName,url:lastUri,dialogTitle:'Share File'});}catch(e){}}
 }
+function addRecent(n,s){
+  let arr=JSON.parse(localStorage.getItem('snap_rec')||'[]');
+  arr=[{n,s,t:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})},...arr.filter(x=>x.n!==n)].slice(0,5);
+  localStorage.setItem('snap_rec',JSON.stringify(arr));
+}
+function renderRecent(){
+  const arr=JSON.parse(localStorage.getItem('snap_rec')||'[]'),sec=document.getElementById('recentSec');
+  if(!arr.length){sec.style.display='none';return;}
+  sec.style.display='block';
+  document.getElementById('recentList').innerHTML=arr.map(x=>`<div class="item"><div class="item-txt">📄 ${x.n}<br><span style="font-size:11px;color:var(--sub)">${x.s} • ${x.t} (Documents)</span></div></div>`).join('');
+}
+renderRecent();
 </script>
 </body>
 </html>
