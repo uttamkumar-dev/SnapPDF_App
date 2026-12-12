@@ -30,7 +30,7 @@ jobs:
           keytool -genkey -v -keystore snappdf-release.keystore -alias snappdf -keyalg RSA -keysize 2048 -validity 10000 -storepass SnapPDF2026 -keypass SnapPDF2026 -dname "CN=Uttam Kumar, OU=Dev, O=SnapPDF, L=Noida, S=UP, C=IN"
           sed -i "s/versionCode 1/versionCode 2/;s/versionName \"1.0\"/versionName \"2.0\"/" android/app/build.gradle && cd android
           chmod +x gradlew
-          ./gradlew assembleRelease -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/snappdf-release.keystore -Pandroid.injected.signing.store.password=SnapPDF2026 -Pandroid.injected.signing.key.alias=snappdf -Pandroid.injected.signing.key.password=SnapPDF2026
+          mkdir -p ../www/js && npm i --prefix .. pdf-lib pdfjs-dist@3.11.174 @pdfsmaller/pdf-encrypt-lite --no-save && cp ../node_modules/pdf-lib/dist/pdf-lib.min.js ../node_modules/pdfjs-dist/build/pdf.min.js ../node_modules/pdfjs-dist/build/pdf.worker.min.js ../www/js/ && cp ../node_modules/@pdfsmaller/pdf-encrypt-lite/dist/index.umd.js ../www/js/encrypt.js && (cd .. && npx cap copy android) && ./gradlew assembleRelease -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/snappdf-release.keystore -Pandroid.injected.signing.store.password=SnapPDF2026 -Pandroid.injected.signing.key.alias=snappdf -Pandroid.injected.signing.key.password=SnapPDF2026
       - uses: actions/upload-artifact@v4
         with:
           name: SnapPDF-Release-APK-and-Key
