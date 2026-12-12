@@ -20,10 +20,13 @@ jobs:
           cp node_modules/pdf-lib/dist/pdf-lib.min.js www/js/
           cp node_modules/pdfjs-dist/build/pdf.min.js www/js/
           cp node_modules/pdfjs-dist/build/pdf.worker.min.js www/js/
-          cp node_modules/@pdfsmaller/pdf-encrypt-lite/dist/index.umd.js www/js/encrypt.js
+          ENC=$(find node_modules/@pdfsmaller/pdf-encrypt-lite -name "*.js" | grep -E "umd|bundle|min|index" | head -n 1)
+          cp "$ENC" www/js/encrypt.js
+          [ -d android ] || npx cap add android
           npx cap sync android
           mkdir -p android/app/src/main/assets/public/js
           cp www/js/* android/app/src/main/assets/public/js/
+          ls -lh android/app/src/main/assets/public/js/
       - name: Build Signed APK
         run: |
           sed -i 's/versionCode 1/versionCode 2/;s/versionName "1.0"/versionName "2.0"/' android/app/build.gradle
