@@ -383,8 +383,7 @@ async function saveFiles(){
     addRecent(fn,fmtSz(Math.round(it.b64.length*3/4)));
   }
 }
-async function triggerSave(){await saveFiles();alert('✅ Documents फोल्डर में सेव हो गया:
-'+lastName);}
+async function triggerSave(){await saveFiles();alert('✅ Documents फोल्डर में सेव हो गया:\n'+lastName);}
 async function triggerOpen(){
   const cap=window.Capacitor;
   if(cap&&cap.Plugins&&cap.Plugins.Share&&lastUri){try{await cap.Plugins.Share.share({title:lastName,url:lastUri,dialogTitle:'Open With'});}catch(e){}}
