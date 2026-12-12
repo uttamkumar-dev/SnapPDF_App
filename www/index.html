@@ -1,202 +1,264 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>SnapPDF & KB Lite</title>
+<script src="js/pdf-lib.min.js"></script>
+<script src="js/pdf.min.js"></script>
+<script src="js/encrypt.js"></script>
 <style>
-  body { font-family: sans-serif; background: #f3f4f6; margin: 0; padding: 20px; }
-  .card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-  h2 { margin: 0 0 6px; font-size: 20px; color: #111827; }
-  p { margin: 0 0 16px; font-size: 13px; color: #6b7280; }
-  input, select, button { width: 100%; padding: 12px; margin-bottom: 12px; border-radius: 10px; border: 1px solid #d1d5db; font-size: 15px; box-sizing: border-box; }
-  button { background: #0284c7; color: #fff; font-weight: bold; border: none; }
-  #shareBtn { background: #16a34a; display: none; margin-top: 8px; }
-  #status { font-size: 14px; font-weight: bold; color: #059669; text-align: center; margin-top: 8px; }
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+body{background:#f4f5f7;color:#1e293b;padding-bottom:30px}
+.topbar{background:#e5322d;color:#fff;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(229,50,45,.25);position:sticky;top:0;z-index:50}
+.topbar h1{font-size:19px;font-weight:700;letter-spacing:.2px}
+.badge{background:rgba(255,255,255,.2);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.container{max-width:540px;margin:0 auto;padding:16px}
+.sec-title{font-size:14px;font-weight:700;color:#64748b;margin:6px 0 12px;text-transform:uppercase;letter-spacing:.5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#fff;border-radius:14px;padding:16px 14px;box-shadow:0 2px 6px rgba(0,0,0,.05);border:1px solid #eef0f4;cursor:pointer;transition:.15s;display:flex;flex-direction:column;gap:8px}
+.card:active{transform:scale(.97);background:#fff5f5}
+.ico{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:700}
+.card h3{font-size:15px;font-weight:700;color:#0f172a}
+.card p{font-size:12px;color:#64748b;line-height:1.35}
+.panel{display:none;background:#fff;border-radius:16px;padding:18px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.panel.active{display:block}
+.p-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #f1f5f9}
+.circle-btn{width:40px;height:40px;border-radius:50%;border:none;background:#f1f5f9;color:#1e293b;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.circle-btn:active{background:#e2e8f0}
+.dropzone{border:2px dashed #cbd5e1;border-radius:14px;padding:24px 16px;text-align:center;background:#f8fafc;cursor:pointer;margin-bottom:14px}
+.dropzone:active{border-color:#e5322d;background:#fff5f5}
+.input-box{width:100%;padding:12px 14px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:15px;margin:8px 0 14px;outline:none}
+.input-box:focus{border-color:#e5322d}
+.btn-main{width:100%;padding:14px;border:none;border-radius:12px;background:#e5322d;color:#fff;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 10px rgba(229,50,45,.25)}
+.btn-main:disabled{background:#94a3b8;box-shadow:none}
+.list-item{display:flex;align-items:center;justify-content:space-between;background:#f8fafc;padding:10px 12px;border-radius:10px;margin-bottom:8px;border:1px solid #e2e8f0;font-size:13px}
+.mini-btns button{padding:4px 8px;margin-left:4px;border:1px solid #cbd5e1;background:#fff;border-radius:6px;font-size:12px}
+.res-box{display:none;margin-top:18px;padding:16px;background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:14px;text-align:center}
+.res-actions{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px}
+.btn-save{flex:1;padding:14px;border:none;border-radius:12px;background:#16a34a;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.btn-wa{background:#25D366;color:#fff;width:48px;height:48px;font-size:20px}
+.btn-del{background:#fee2e2;color:#dc2626;width:48px;height:48px;font-size:18px}
 </style>
 </head>
 <body>
-<div class="card">
-  <h2>📸 SnapPDF &amp; KB Lite</h2>
-  <p>100% Offline Photo Compressor &amp; PDF Maker</p>
-  <input type="file" id="imgInput" accept="image/*" multiple>
-  <select id="mode">
-    <option value="kb">Photo Ko Chhota Karein (Target KB)</option>
-    <option value="pdf">Photo Se PDF Banayein</option>
-  </select>
-  <input type="number" id="targetKB" value="50" placeholder="Target KB (e.g. 50)">
-  <button id="convertBtn" type="button">⚡ Abhi Convert Karein</button>
-  <div id="status"></div>
-  <button id="shareBtn" type="button">📤 Share File (WhatsApp / Other)</button>
+<div class="topbar">
+  <h1>SnapPDF & KB Lite</h1>
+  <span class="badge">v2.0 • 100% Offline</span>
 </div>
-
+<div class="container">
+  <div id="homeView">
+    <div class="sec-title">इस पर जारी रखें... (Continue to)</div>
+    <div class="grid">
+      <div class="card" onclick="openTool('kb')">
+        <div class="ico" style="background:#fee2e2;color:#dc2626">🖼️</div>
+        <h3>Photo Compress</h3>
+        <p>फोटो को मनचाहे Target KB में छोटा करें</p>
+      </div>
+      <div class="card" onclick="openTool('img2pdf')">
+        <div class="ico" style="background:#dbeafe;color:#2563eb">📄</div>
+        <h3>Photo to PDF</h3>
+        <p>कई फोटो जोड़ें, री-ऑर्डर करें और PDF बनाएं</p>
+      </div>
+      <div class="card" onclick="openTool('pdf2img')">
+        <div class="ico" style="background:#fef3c7;color:#d97706">📸</div>
+        <h3>PDF to Photo</h3>
+        <p>PDF के हर पेज को JPG फोटो में बदलें</p>
+      </div>
+      <div class="card" onclick="openTool('merge')">
+        <div class="ico" style="background:#dcfce7;color:#16a34a">🔗</div>
+        <h3>Merge PDF</h3>
+        <p>2 या अधिक PDF को जोड़कर एक फाइल बनाएं</p>
+      </div>
+      <div class="card" onclick="openTool('compress')">
+        <div class="ico" style="background:#f3e8ff;color:#9333ea">🗜️</div>
+        <h3>Compress PDF</h3>
+        <p>भारी PDF फाइल का साइज कम करें</p>
+      </div>
+      <div class="card" onclick="openTool('protect')">
+        <div class="ico" style="background:#e0f2fe;color:#0284c7">🔒</div>
+        <h3>Protect PDF</h3>
+        <p>PDF में पासवर्ड लगाकर सुरक्षित करें</p>
+      </div>
+    </div>
+  </div>
+  <div id="toolPanel" class="panel">
+    <div class="p-head">
+      <button class="circle-btn" onclick="goHome()">←</button>
+      <div><h2 id="pTitle" style="font-size:18px">Tool</h2><p id="pSub" style="font-size:12px;color:#64748b"></p></div>
+    </div>
+    <div class="dropzone" onclick="document.getElementById('fileIn').click()">
+      <div style="font-size:30px;margin-bottom:6px">📁</div>
+      <strong id="dropTxt">फाइल चुनने के लिए यहाँ टैप करें</strong>
+      <p id="dropHint" style="font-size:12px;color:#64748b;margin-top:4px"></p>
+      <input type="file" id="fileIn" style="display:none" onchange="handleFiles(this.files)">
+    </div>
+    <div id="fileList"></div>
+    <div id="extraBox"></div>
+    <button id="runBtn" class="btn-main" onclick="runTool()" disabled>प्रोसेस शुरू करें</button>
+    <div id="resBox" class="res-box">
+      <strong id="resMsg" style="color:#15803d;font-size:15px">✅ फाइल तैयार है!</strong>
+      <div class="res-actions">
+        <button class="circle-btn" onclick="goHome()" title="Back">←</button>
+        <button id="saveBtn" class="btn-save" onclick="triggerSave()">📥 Save / Download</button>
+        <button id="shareBtn" class="circle-btn btn-wa" onclick="triggerShare()" title="Share">📤</button>
+        <button class="circle-btn btn-del" onclick="resetTool()" title="Delete">🗑️</button>
+      </div>
+    </div>
+  </div>
+</div>
 <script>
-let lastSavedUri = '';
-let lastFileName = '';
-
-async function saveToPhone(base64Data, fileName) {
-  const cap = window.Capacitor;
-  if (cap && cap.Plugins && cap.Plugins.Filesystem) {
-    const fs = cap.Plugins.Filesystem;
-    const res = await fs.writeFile({
-      path: fileName,
-      data: base64Data,
-      directory: 'DOCUMENTS'
-    });
-    lastSavedUri = res.uri;
-    lastFileName = fileName;
-    document.getElementById('shareBtn').style.display = 'block';
-    alert('✅ Saved in Documents: ' + fileName);
-  } else {
-    alert('⚠️ Filesystem plugin missing!');
-  }
+if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='js/pdf.worker.min.js';}
+let curTool='', selFiles=[], outItems=[], lastSavedUri='', lastFileName='';
+const toolsMeta={
+  kb:{t:'Photo Compress (KB)',s:'मनचाहे KB में फोटो छोटा करें',acc:'image/*',mul:false,btn:'फोटो Compress करें'},
+  img2pdf:{t:'Photo to PDF',s:'फोटो चुनें, री-ऑर्डर करें और PDF बनाएं',acc:'image/*',mul:true,btn:'PDF बनाएं'},
+  pdf2img:{t:'PDF to Photo',s:'PDF के पेजों को JPG फोटो बनाएं',acc:'application/pdf',mul:false,btn:'JPG फोटो निकालें'},
+  merge:{t:'Merge PDF',s:'2 या अधिक PDF को जोड़कर 1 बनाएं',acc:'application/pdf',mul:true,btn:'PDF मर्ज करें'},
+  compress:{t:'Compress PDF',s:'PDF का साइज कम करें',acc:'application/pdf',mul:false,btn:'PDF छोटा करें'},
+  protect:{t:'Protect PDF',s:'PDF पर पासवर्ड लॉक लगाएं',acc:'application/pdf',mul:false,btn:'पासवर्ड लगाएं'}
+};
+function openTool(id){
+  curTool=id; selFiles=[]; outItems=[]; lastSavedUri='';
+  const m=toolsMeta[id];
+  document.getElementById('homeView').style.display='none';
+  document.getElementById('toolPanel').classList.add('active');
+  document.getElementById('pTitle').innerText=m.t;
+  document.getElementById('pSub').innerText=m.s;
+  document.getElementById('runBtn').innerText=m.btn;
+  const fi=document.getElementById('fileIn');
+  fi.value=''; fi.accept=m.acc; fi.multiple=m.mul;
+  document.getElementById('dropHint').innerText=m.mul?'एक साथ कई फाइलें चुन सकते हैं':'एक फाइल चुनें';
+  const eb=document.getElementById('extraBox');
+  if(id==='kb') eb.innerHTML='<label style="font-size:13px;font-weight:600">Target Size (KB):</label><input type="number" id="kbVal" class="input-box" value="50" min="5">';
+  else if(id==='compress') eb.innerHTML='<label style="font-size:13px;font-weight:600">Compression Quality:</label><select id="qVal" class="input-box"><option value="0.5">Medium (Recommended)</option><option value="0.3">High Compression (Small Size)</option><option value="0.75">Low Compression (High Quality)</option></select>';
+  else if(id==='protect') eb.innerHTML='<label style="font-size:13px;font-weight:600">नया पासवर्ड (Password):</label><input type="text" id="pwdVal" class="input-box" placeholder="जैसे: 123456 या Host@2026">';
+  else eb.innerHTML='';
+  renderList();
+}
+function goHome(){document.getElementById('toolPanel').classList.remove('active');document.getElementById('homeView').style.display='block';}
+function resetTool(){openTool(curTool);}
+function handleFiles(fl){
+  const arr=Array.from(fl);
+  if(toolsMeta[curTool].mul) selFiles=selFiles.concat(arr); else selFiles=arr.slice(0,1);
+  renderList();
+}
+function moveFile(i,d){
+  const j=i+d; if(j<0||j>=selFiles.length)return;
+  [selFiles[i],selFiles[j]]=[selFiles[j],selFiles[i]]; renderList();
+}
+function delFile(i){selFiles.splice(i,1); renderList();}
+function renderList(){
+  const box=document.getElementById('fileList');
+  box.innerHTML=selFiles.map((f,i)=>`<div class="list-item"><span>${i+1}. ${f.name.slice(0,22)} (${Math.round(f.size/1024)}KB)</span><div class="mini-btns">${selFiles.length>1?`<button onclick="moveFile(${i},-1)">↑</button><button onclick="moveFile(${i},1)">↓</button>`:''}<button onclick="delFile(${i})" style="color:#dc2626">✕</button></div></div>`).join('');
+  document.getElementById('runBtn').disabled=(curTool==='merge'?selFiles.length<2:selFiles.length<1);
+  document.getElementById('resBox').style.display='none';
 }
 
-document.getElementById('shareBtn').addEventListener('click', async () => {
-  const cap = window.Capacitor;
-  if (cap && cap.Plugins && cap.Plugins.Share && lastSavedUri) {
-    try {
-      await cap.Plugins.Share.share({
-        title: lastFileName,
-        url: lastSavedUri,
-        dialogTitle: 'File Share Karein'
-      });
-    } catch (e) {
-      alert('Share cancelled or error: ' + e.message);
-    }
+async function fileToDataURL(f){return new Promise(r=>{const rd=new FileReader();rd.onload=()=>r(rd.result);rd.readAsDataURL(f);});}
+async function compressToKB(file,targetKB){
+  const url=await fileToDataURL(file);
+  const img=new Image(); await new Promise(r=>{img.onload=r;img.src=url;});
+  const c=document.createElement('canvas'); const ctx=c.getContext('2d');
+  let scale=1, q=0.92, res=url;
+  for(let step=0;step<14;step++){
+    c.width=Math.max(50,Math.round(img.width*scale));
+    c.height=Math.max(50,Math.round(img.height*scale));
+    ctx.drawImage(img,0,0,c.width,c.height);
+    res=c.toDataURL('image/jpeg',q);
+    const kb=Math.round((res.length*3/4)/1024);
+    if(kb<=targetKB) break;
+    if(q>0.35) q-=0.12; else scale*=0.8;
   }
-});
-
-function compressImage(file, targetKB) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        let w = img.width, h = img.height;
-        const maxDim = 1600;
-        if (w > maxDim || h > maxDim) {
-          if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
-          else { w = Math.round(w * maxDim / h); h = maxDim; }
-        }
-        canvas.width = w;
-        canvas.height = h;
-        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-        let q = 0.9;
-        let dataUrl = canvas.toDataURL('image/jpeg', q);
-        while ((dataUrl.length * 0.75) / 1024 > targetKB && q > 0.1) {
-          q -= 0.08;
-          dataUrl = canvas.toDataURL('image/jpeg', q);
-        }
-        resolve({ dataUrl, w, h });
-      };
-      img.onerror = () => reject(new Error('Image load failed'));
-      img.src = e.target.result;
-    };
-    reader.onerror = () => reject(new Error('File read failed'));
-    reader.readAsDataURL(file);
-  });
+  return res;
 }
-
-function buildOfflinePDF(pages) {
-  const enc = new TextEncoder();
-  const chunks = [];
-  const offsets = [];
-  let pos = 0;
-  function addStr(s) {
-    const b = enc.encode(s);
-    chunks.push(b);
-    pos += b.length;
-  }
-  function addBytes(b) {
-    chunks.push(b);
-    pos += b.length;
-  }
-  addStr('%PDF-1.3\n');
-  const pageIds = [];
-  let objNum = 3;
-  const bodyObjs = [];
-
-  for (let i = 0; i < pages.length; i++) {
-    const p = pages[i];
-    const bin = atob(p.dataUrl.split(',')[1]);
-    const jpg = new Uint8Array(bin.length);
-    for (let j = 0; j < bin.length; j++) jpg[j] = bin.charCodeAt(j);
-
-    const pw = 595, ph = Math.round(595 * p.h / p.w);
-    const pageId = objNum++;
-    const imgId = objNum++;
-    const contId = objNum++;
-    pageIds.push(pageId + ' 0 R');
-
-    const stream = 'q ' + pw + ' 0 0 ' + ph + ' 0 0 cm /Im0 Do Q\n';
-    bodyObjs.push({ id: pageId, head: pageId + ' 0 obj\n<< /Type /Page /Parent 2 0 R /Resources << /XObject << /Im0 ' + imgId + ' 0 R >> >> /MediaBox [0 0 ' + pw + ' ' + ph + '] /Contents ' + contId + ' 0 R >>\nendobj\n' });
-    bodyObjs.push({ id: imgId, head: imgId + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + p.w + ' /Height ' + p.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>\nstream\n', bin: jpg, tail: '\nendstream\nendobj\n' });
-    bodyObjs.push({ id: contId, head: contId + ' 0 obj\n<< /Length ' + stream.length + ' >>\nstream\n' + stream + 'endstream\nendobj\n' });
-  }
-
-  offsets[1] = pos;
-  addStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
-  offsets[2] = pos;
-  addStr('2 0 obj\n<< /Type /Pages /Kids [' + pageIds.join(' ') + '] /Count ' + pages.length + ' >>\nendobj\n');
-
-  for (const o of bodyObjs) {
-    offsets[o.id] = pos;
-    addStr(o.head);
-    if (o.bin) { addBytes(o.bin); addStr(o.tail); }
-  }
-
-  const xrefPos = pos;
-  let xref = 'xref\n0 ' + objNum + '\n0000000000 65535 f \n';
-  for (let k = 1; k < objNum; k++) xref += String(offsets[k]).padStart(10, '0') + ' 00000 n \n';
-  addStr(xref + 'trailer\n<< /Size ' + objNum + ' /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF');
-
-  const total = new Uint8Array(pos);
-  let off = 0;
-  for (const c of chunks) { total.set(c, off); off += c.length; }
-  let binary = '';
-  for (let i = 0; i < total.length; i += 8192) {
-    binary += String.fromCharCode.apply(null, total.subarray(i, i + 8192));
-  }
-  return btoa(binary);
-}
-
-document.getElementById('convertBtn').addEventListener('click', async () => {
-  const files = document.getElementById('imgInput').files;
-  const mode = document.getElementById('mode').value;
-  const kb = parseInt(document.getElementById('targetKB').value) || 50;
-  const st = document.getElementById('status');
-  document.getElementById('shareBtn').style.display = 'none';
-
-  if (!files.length) {
-    st.innerText = '⚠️ Pehle photo select karein!';
-    return;
-  }
-
-  try {
-    st.innerText = '⏳ Kaam chal raha hai...';
-    if (mode === 'kb') {
-      for (let i = 0; i < files.length; i++) {
-        const res = await compressImage(files[i], kb);
-        const base64 = res.dataUrl.split(',')[1];
-        await saveToPhone(base64, 'SnapKB_' + kb + 'KB_' + Date.now() + '.jpg');
+function bytesToB64(u8){let s='';for(let i=0;i<u8.length;i++)s+=String.fromCharCode(u8[i]);return btoa(s);}
+async function runTool(){
+  const btn=document.getElementById('runBtn'); btn.disabled=true; btn.innerText='प्रोसेस हो रहा है...';
+  outItems=[];
+  try{
+    const ts=Date.now();
+    if(curTool==='kb'){
+      const kb=parseInt(document.getElementById('kbVal').value)||50;
+      const d=await compressToKB(selFiles[0],kb);
+      outItems.push({name:'SnapKB_'+ts+'.jpg',b64:d.split(',')[1],mime:'image/jpeg',url:d});
+    } else if(curTool==='img2pdf'){
+      const doc=await PDFLib.PDFDocument.create();
+      for(const f of selFiles){
+        const d=await compressToKB(f,350);
+        const jpg=await doc.embedJpg(d);
+        const p=doc.addPage([jpg.width,jpg.height]);
+        p.drawImage(jpg,{x:0,y:0,width:jpg.width,height:jpg.height});
       }
-      st.innerText = '✅ Photo ' + kb + 'KB ke andar save ho gayi!';
-    } else {
-      const pages = [];
-      for (let i = 0; i < files.length; i++) {
-        pages.push(await compressImage(files[i], 300));
+      const b64=await doc.saveAsBase64();
+      outItems.push({name:'SnapPDF_'+ts+'.pdf',b64:b64,mime:'application/pdf',url:'data:application/pdf;base64,'+b64});
+    } else if(curTool==='pdf2img'){
+      const ab=await selFiles[0].arrayBuffer();
+      const pdf=await pdfjsLib.getDocument({data:ab}).promise;
+      for(let i=1;i<=pdf.numPages;i++){
+        const pg=await pdf.getPage(i); const vp=pg.getViewport({scale:1.8});
+        const c=document.createElement('canvas'); c.width=vp.width; c.height=vp.height;
+        await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+        const d=c.toDataURL('image/jpeg',0.88);
+        outItems.push({name:'Page_'+i+'_'+ts+'.jpg',b64:d.split(',')[1],mime:'image/jpeg',url:d});
       }
-      const pdfBase64 = buildOfflinePDF(pages);
-      await saveToPhone(pdfBase64, 'SnapPDF_' + Date.now() + '.pdf');
-      st.innerText = '✅ 100% Offline PDF save ho gayi!';
+    } else if(curTool==='merge'){
+      const merged=await PDFLib.PDFDocument.create();
+      for(const f of selFiles){
+        const src=await PDFLib.PDFDocument.load(await f.arrayBuffer());
+        const pages=await merged.copyPages(src,src.getPageIndices());
+        pages.forEach(p=>merged.addPage(p));
+      }
+      const b64=await merged.saveAsBase64();
+      outItems.push({name:'Merged_'+ts+'.pdf',b64:b64,mime:'application/pdf',url:'data:application/pdf;base64,'+b64});
+    } else if(curTool==='compress'){
+      const q=parseFloat(document.getElementById('qVal').value)||0.5;
+      const pdf=await pdfjsLib.getDocument({data:await selFiles[0].arrayBuffer()}).promise;
+      const outDoc=await PDFLib.PDFDocument.create();
+      for(let i=1;i<=pdf.numPages;i++){
+        const pg=await pdf.getPage(i); const vp=pg.getViewport({scale:1.3});
+        const c=document.createElement('canvas'); c.width=vp.width; c.height=vp.height;
+        await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+        const jpg=await outDoc.embedJpg(c.toDataURL('image/jpeg',q));
+        const np=outDoc.addPage([jpg.width,jpg.height]); np.drawImage(jpg,{x:0,y:0,width:jpg.width,height:jpg.height});
+      }
+      const b64=await outDoc.saveAsBase64();
+      outItems.push({name:'Compressed_'+ts+'.pdf',b64:b64,mime:'application/pdf',url:'data:application/pdf;base64,'+b64});
+    } else if(curTool==='protect'){
+      const pwd=(document.getElementById('pwdVal').value||'').trim();
+      if(!pwd) throw new Error('कृपया पासवर्ड लिखें');
+      const raw=new Uint8Array(await selFiles[0].arrayBuffer());
+      const encFn=(window.pdfEncryptLite&&window.pdfEncryptLite.encryptPDF)||window.encryptPDF;
+      if(!encFn) throw new Error('Encrypt engine load nahi hua');
+      const encBytes=await encFn(raw,pwd,pwd);
+      const b64=bytesToB64(encBytes);
+      outItems.push({name:'Protected_'+ts+'.pdf',b64:b64,mime:'application/pdf',url:'data:application/pdf;base64,'+b64});
     }
-  } catch (err) {
-    st.innerText = '❌ Error: ' + err.message;
-    alert('Error: ' + err.message);
+    await saveAll();
+    document.getElementById('resMsg').innerText='✅ तैयार! '+outItems.length+' फाइल Documents में सेव हो गई';
+    document.getElementById('resBox').style.display='block';
+  }catch(e){alert('Error: '+e.message);}
+  btn.disabled=false; btn.innerText=toolsMeta[curTool].btn;
+}
+async function saveAll(){
+  const cap=window.Capacitor;
+  for(const it of outItems){
+    lastFileName=it.name;
+    if(cap&&cap.Plugins&&cap.Plugins.Filesystem){
+      const r=await cap.Plugins.Filesystem.writeFile({path:it.name,data:it.b64,directory:'DOCUMENTS'});
+      lastSavedUri=r.uri;
+    }else{lastSavedUri=it.url;}
   }
-});
+}
+async function triggerSave(){await saveAll();alert('✅ Documents फोल्डर में सेव हो गया: '+lastFileName);}
+async function triggerShare(){
+  const cap=window.Capacitor;
+  if(cap&&cap.Plugins&&cap.Plugins.Share&&lastSavedUri){
+    try{await cap.Plugins.Share.share({title:lastFileName,url:lastSavedUri,dialogTitle:'File Share Karein'});}catch(e){}
+  }else if(outItems[0]){
+    const a=document.createElement('a');a.href=outItems[0].url;a.download=outItems[0].name;a.click();
+  }
+}
 </script>
 </body>
 </html>

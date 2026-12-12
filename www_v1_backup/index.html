@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SnapPDF & KB Lite</title>
+<style>
+  body { font-family: sans-serif; background: #f3f4f6; margin: 0; padding: 20px; }
+  .card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+  h2 { margin: 0 0 6px; font-size: 20px; color: #111827; }
+  p { margin: 0 0 16px; font-size: 13px; color: #6b7280; }
+  input, select, button { width: 100%; padding: 12px; margin-bottom: 12px; border-radius: 10px; border: 1px solid #d1d5db; font-size: 15px; box-sizing: border-box; }
+  button { background: #0284c7; color: #fff; font-weight: bold; border: none; }
+  #shareBtn { background: #16a34a; display: none; margin-top: 8px; }
+  #status { font-size: 14px; font-weight: bold; color: #059669; text-align: center; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>📸 SnapPDF &amp; KB Lite</h2>
+  <p>100% Offline Photo Compressor &amp; PDF Maker</p>
+  <input type="file" id="imgInput" accept="image/*" multiple>
+  <select id="mode">
+    <option value="kb">Photo Ko Chhota Karein (Target KB)</option>
+    <option value="pdf">Photo Se PDF Banayein</option>
+  </select>
+  <input type="number" id="targetKB" value="50" placeholder="Target KB (e.g. 50)">
+  <button id="convertBtn" type="button">⚡ Abhi Convert Karein</button>
+  <div id="status"></div>
+  <button id="shareBtn" type="button">📤 Share File (WhatsApp / Other)</button>
+</div>
+
+<script>
+let lastSavedUri = '';
+let lastFileName = '';
+
+async function saveToPhone(base64Data, fileName) {
+  const cap = window.Capacitor;
+  if (cap && cap.Plugins && cap.Plugins.Filesystem) {
+    const fs = cap.Plugins.Filesystem;
+    const res = await fs.writeFile({
+      path: fileName,
+      data: base64Data,
+      directory: 'DOCUMENTS'
+    });
+    lastSavedUri = res.uri;
+    lastFileName = fileName;
+    document.getElementById('shareBtn').style.display = 'block';
+    alert('✅ Saved in Documents: ' + fileName);
+  } else {
+    alert('⚠️ Filesystem plugin missing!');
+  }
+}
+
+document.getElementById('shareBtn').addEventListener('click', async () => {
+  const cap = window.Capacitor;
+  if (cap && cap.Plugins && cap.Plugins.Share && lastSavedUri) {
+    try {
+      await cap.Plugins.Share.share({
+        title: lastFileName,
+        url: lastSavedUri,
+        dialogTitle: 'File Share Karein'
+      });
+    } catch (e) {
+      alert('Share cancelled or error: ' + e.message);
+    }
+  }
+});
+
+function compressImage(file, targetKB) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let w = img.width, h = img.height;
+        const maxDim = 1600;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        let q = 0.9;
+        let dataUrl = canvas.toDataURL('image/jpeg', q);
+        while ((dataUrl.length * 0.75) / 1024 > targetKB && q > 0.1) {
+          q -= 0.08;
+          dataUrl = canvas.toDataURL('image/jpeg', q);
+        }
+        resolve({ dataUrl, w, h });
+      };
+      img.onerror = () => reject(new Error('Image load failed'));
+      img.src = e.target.result;
+    };
+    reader.onerror = () => reject(new Error('File read failed'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function buildOfflinePDF(pages) {
+  const enc = new TextEncoder();
+  const chunks = [];
+  const offsets = [];
+  let pos = 0;
+  function addStr(s) {
+    const b = enc.encode(s);
+    chunks.push(b);
+    pos += b.length;
+  }
+  function addBytes(b) {
+    chunks.push(b);
+    pos += b.length;
+  }
+  addStr('%PDF-1.3\n');
+  const pageIds = [];
+  let objNum = 3;
+  const bodyObjs = [];
+
+  for (let i = 0; i < pages.length; i++) {
+    const p = pages[i];
+    const bin = atob(p.dataUrl.split(',')[1]);
+    const jpg = new Uint8Array(bin.length);
+    for (let j = 0; j < bin.length; j++) jpg[j] = bin.charCodeAt(j);
+
+    const pw = 595, ph = Math.round(595 * p.h / p.w);
+    const pageId = objNum++;
+    const imgId = objNum++;
+    const contId = objNum++;
+    pageIds.push(pageId + ' 0 R');
+
+    const stream = 'q ' + pw + ' 0 0 ' + ph + ' 0 0 cm /Im0 Do Q\n';
+    bodyObjs.push({ id: pageId, head: pageId + ' 0 obj\n<< /Type /Page /Parent 2 0 R /Resources << /XObject << /Im0 ' + imgId + ' 0 R >> >> /MediaBox [0 0 ' + pw + ' ' + ph + '] /Contents ' + contId + ' 0 R >>\nendobj\n' });
+    bodyObjs.push({ id: imgId, head: imgId + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + p.w + ' /Height ' + p.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>\nstream\n', bin: jpg, tail: '\nendstream\nendobj\n' });
+    bodyObjs.push({ id: contId, head: contId + ' 0 obj\n<< /Length ' + stream.length + ' >>\nstream\n' + stream + 'endstream\nendobj\n' });
+  }
+
+  offsets[1] = pos;
+  addStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  offsets[2] = pos;
+  addStr('2 0 obj\n<< /Type /Pages /Kids [' + pageIds.join(' ') + '] /Count ' + pages.length + ' >>\nendobj\n');
+
+  for (const o of bodyObjs) {
+    offsets[o.id] = pos;
+    addStr(o.head);
+    if (o.bin) { addBytes(o.bin); addStr(o.tail); }
+  }
+
+  const xrefPos = pos;
+  let xref = 'xref\n0 ' + objNum + '\n0000000000 65535 f \n';
+  for (let k = 1; k < objNum; k++) xref += String(offsets[k]).padStart(10, '0') + ' 00000 n \n';
+  addStr(xref + 'trailer\n<< /Size ' + objNum + ' /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF');
+
+  const total = new Uint8Array(pos);
+  let off = 0;
+  for (const c of chunks) { total.set(c, off); off += c.length; }
+  let binary = '';
+  for (let i = 0; i < total.length; i += 8192) {
+    binary += String.fromCharCode.apply(null, total.subarray(i, i + 8192));
+  }
+  return btoa(binary);
+}
+
+document.getElementById('convertBtn').addEventListener('click', async () => {
+  const files = document.getElementById('imgInput').files;
+  const mode = document.getElementById('mode').value;
+  const kb = parseInt(document.getElementById('targetKB').value) || 50;
+  const st = document.getElementById('status');
+  document.getElementById('shareBtn').style.display = 'none';
+
+  if (!files.length) {
+    st.innerText = '⚠️ Pehle photo select karein!';
+    return;
+  }
+
+  try {
+    st.innerText = '⏳ Kaam chal raha hai...';
+    if (mode === 'kb') {
+      for (let i = 0; i < files.length; i++) {
+        const res = await compressImage(files[i], kb);
+        const base64 = res.dataUrl.split(',')[1];
+        await saveToPhone(base64, 'SnapKB_' + kb + 'KB_' + Date.now() + '.jpg');
+      }
+      st.innerText = '✅ Photo ' + kb + 'KB ke andar save ho gayi!';
+    } else {
+      const pages = [];
+      for (let i = 0; i < files.length; i++) {
+        pages.push(await compressImage(files[i], 300));
+      }
+      const pdfBase64 = buildOfflinePDF(pages);
+      await saveToPhone(pdfBase64, 'SnapPDF_' + Date.now() + '.pdf');
+      st.innerText = '✅ 100% Offline PDF save ho gayi!';
+    }
+  } catch (err) {
+    st.innerText = '❌ Error: ' + err.message;
+    alert('Error: ' + err.message);
+  }
+});
+</script>
+</body>
+</html>
