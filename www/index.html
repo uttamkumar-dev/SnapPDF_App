@@ -145,6 +145,22 @@ function toggleLang(){
   document.querySelectorAll('[data-hi]').forEach(el=>{el.innerText=isEn?el.dataset.en:el.dataset.hi;});
 }
 function fmtSz(b){return b>=1048576?(b/1048576).toFixed(2)+' MB':Math.max(1,Math.round(b/1024))+' KB';}
+const toolGuides={
+sarkari:'<b>📌 काम:</b> UP Police, SSC, Railway, UP Board जैसे सरकारी फॉर्म के लिए फोटो को सटीक KB और पिक्सल में बदलता है।<br><b>👉 कैसे चलाएं:</b> 1. फोटो चुनें ➔ 2. अपनी भर्ती चुनें (जैसे UP Police Photo 20-50KB) ➔ 3. नीला बटन दबाकर Save करें।',
+wa_pdf:'<b>📌 काम:</b> बड़ी PDF फाइल को 1 MB से छोटा बनाता है ताकि WhatsApp पर तुरंत भेजी जा सके।<br><b>👉 कैसे चलाएं:</b> 1. PDF चुनें ➔ 2. नीला बटन दबाएं ➔ 3. छोटी हुई PDF को सीधे WhatsApp पर Share करें।',
+aadhaar:'<b>📌 काम:</b> आधार कार्ड की सुरक्षा के लिए शुरू के 8 अंक (XXXX XXXX) छिपाता है और सिर्फ आखिरी 4 अंक दिखाता है।<br><b>👉 कैसे चलाएं:</b> 1. आधार कार्ड की साफ फोटो चुनें ➔ 2. स्लाइडर से मास्क को पहले 8 अंकों पर सेट करें ➔ 3. Save करें।',
+passport:'<b>📌 काम:</b> किसी भी सामान्य फोटो को 2x2 इंच पासपोर्ट साइज फोटो और सफेद बॉर्डर में बदलता है।<br><b>👉 कैसे चलाएं:</b> 1. अपनी सामने देखती हुई फोटो चुनें ➔ 2. बटन दबाएं ➔ 3. पासपोर्ट फोटो Save करें।',
+scan:'<b>📌 काम:</b> मोबाइल कैमरे से खींचे गए कागज़ या नोट्स को प्रिंट जैसा साफ स्कैन बनाता है।<br><b>👉 कैसे चलाएं:</b> 1. कैमरे से फोटो लें या गैलरी से चुनें ➔ 2. B&W या Magic Color चुनें ➔ 3. Save करें।',
+sign:'<b>📌 काम:</b> बिना प्रिंट निकाले PDF के आखिरी पेज पर अपने डिजिटल हस्ताक्षर (Signature) लगाता है।<br><b>👉 कैसे चलाएं:</b> 1. PDF चुनें ➔ 2. स्क्रीन के बॉक्स में उंगली से साइन करें ➔ 3. Apply & Save दबाएं।',
+img_comp:'<b>📌 काम:</b> फोटो की क्वालिटी खराब किए बिना उसका साइज आपके बताए गए KB (जैसे 20KB, 50KB) में कम करता है।<br><b>👉 कैसे चलाएं:</b> 1. फोटो चुनें ➔ 2. Target KB लिखें ➔ 3. Compress दबाकर Save करें।',
+img_pdf:'<b>📌 काम:</b> एक या कई फोटो को जोड़कर एक साफ HD PDF फाइल बनाता है।<br><b>👉 कैसे चलाएं:</b> 1. एक या कई फोटो चुनें ➔ 2. ऊपर-नीचे क्रम सेट करें ➔ 3. PDF बनाएं।',
+pdf_img:'<b>📌 काम:</b> किसी PDF फाइल के सभी पेजों को अलग-अलग HD JPG फोटो में बदलता है।<br><b>👉 कैसे चलाएं:</b> 1. PDF चुनें ➔ 2. बटन दबाएं ➔ 3. सभी पेज फोटो के रूप में Save करें।',
+merge:'<b>📌 काम:</b> कई अलग-अलग PDF फाइलों को जोड़कर एक सिंगल PDF बनाता है।<br><b>👉 कैसे चलाएं:</b> 1. दो या ज्यादा PDF चुनें ➔ 2. Merge बटन दबाएं ➔ 3. नई PDF Save करें।',
+pdf_comp:'<b>📌 काम:</b> भारी PDF फाइल का MB साइज कम करता है ताकि अपलोड या ईमेल करना आसान हो।<br><b>👉 कैसे चलाएं:</b> 1. PDF चुनें ➔ 2. Compress दबाएं ➔ 3. कम साइज वाली PDF Save करें।',
+protect:'<b>📌 काम:</b> आपकी निजी PDF पर मजबूत पासवर्ड लॉक लगाता है ताकि बिना पासवर्ड कोई न खोल सके।<br><b>👉 कैसे चलाएं:</b> 1. PDF चुनें ➔ 2. अपना पासवर्ड लिखें ➔ 3. Lock PDF दबाकर Save करें।',
+del_pg:'<b>📌 काम:</b> किसी PDF के अंदर से बेकार या गलत पेजों को हटाकर बाकी पेजों की नई PDF बनाता है।<br><b>👉 कैसे चलाएं:</b> 1. PDF चुनें ➔ 2. जिन पेजों को हटाना है उन पर टैप करें ➔ 3. नई PDF Save करें।'
+};
+function toggleGuide(){const g=document.getElementById('guideBox');if(g.style.display==='block'){g.style.display='none';return;}g.innerHTML=toolGuides[curTool]||'फाइल चुनें और नीचे दिए नीले बटन को दबाएं।';g.style.display='block';}
 function openTool(id){
   curTool=id; selFiles=[]; outItems=[]; lastUri=''; keepPages=[];
   const m=meta[id];
@@ -154,7 +170,7 @@ function openTool(id){
   document.getElementById('pSub').innerText=m.s;
   document.getElementById('runBtn').innerText=m.btn;
   document.getElementById('progWrap').style.display='none';
-  document.getElementById('resBox').style.display='none';
+  document.getElementById('resBox').style.display='none';document.getElementById('guideBox').style.display='none';
   const fi=document.getElementById('fileIn');
   fi.value=''; fi.accept=m.acc; fi.multiple=m.mul;
   if(m.cam) fi.setAttribute('capture','environment'); else fi.removeAttribute('capture');
@@ -165,7 +181,8 @@ function openTool(id){
   else if(id==='sarkari') eb.innerHTML='<label style="font-size:13px;font-weight:700">परीक्षा / फॉर्म चुनें:</label><select id="examSel" class="inp"><option value="up_p">UP Police (Photo: 45 KB • 350x450)</option><option value="up_s">UP Police Signature (15 KB • 300x100)</option><option value="ssc">SSC Exam (Photo: 35 KB • 300x400)</option><option value="rly">Railway RRB (Photo: 40 KB • 320x400)</option><option value="upb">UP Board (Photo: 30 KB • 250x300)</option></select>';
   else if(id==='compress') eb.innerHTML='<label style="font-size:13px;font-weight:700">Compression Level:</label><select id="qVal" class="inp"><option value="0.6">Medium (Clear & Balanced)</option><option value="0.4">High Compression (Small Size)</option><option value="0.78">Low Compression (HD)</option></select>';
   else if(id==='protect') eb.innerHTML='<label style="font-size:13px;font-weight:700">नया पासवर्ड (Password):</label><input type="text" id="pwdVal" class="inp" placeholder="जैसे: 123456 या Host@2026">';
-  else if(id==='passport') eb.innerHTML='<label style="font-size:13px;font-weight:700">फोटो बॉर्डर चुनें:</label><select id="bdrSel" class="inp"><option value="white">सफेद बॉर्डर (White Border)</option><option value="black">काला पतला बॉर्डर (Black Border)</option><option value="none">बिना बॉर्डर (No Border)</option></select>';
+  else if(id==='passport') eb.innerHTML='<div id="passPrevBox" style="display:none;text-align:center;margin-bottom:8px"><p style="font-size:12px;font-weight:700;color:#2563eb;margin-bottom:4px">Live Preview: चेहरे को 2x2 फ्रेम में सेट करें:</p><div style="width:170px;height:170px;margin:0 auto;overflow:hidden;border:2.5px solid #2563eb;border-radius:6px;position:relative;background:#fff"><img id="passPrevImg" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(1);max-width:none;width:100%;height:100%;object-fit:cover"></div><label style="font-size:12px;display:block;margin-top:6px">Zoom (ज़ूम): <input type="range" id="pZoom" min="100" max="280" value="100" oninput="updPass()" style="width:100%"></label><label style="font-size:12px;display:block">ऊपर-नीचे (Move Y): <input type="range" id="pOffY" min="-60" max="60" value="0" oninput="updPass()" style="width:100%"></label><label style="font-size:12px;display:block">बाएं-दाएं (Move X): <input type="range" id="pOffX" min="-60" max="60" value="0" oninput="updPass()" style="width:100%"></label></div><label style="font-size:13px;font-weight:700">फोटो क्वालिटी चुनें:</label><select id="pQual" class="inp" onchange="updPass()"><option value="studio">✨ Studio HD Enhance (iPhone जैसी क्रिस्टल क्लियर)</option><option value="orig">Normal Original Quality</option></select><label style="font-size:13px;font-weight:700">फोटो बॉर्डर चुनें:</label><select id="bdrSel" class="inp"><option value="white">सफेद बॉर्डर (White Border)</option><option value="black">काला पतला बॉर्डर (Black Border)</option><option value="none">बिना बॉर्डर (No Border)</option></select>';
+else if(id==='img2pdf') eb.innerHTML='<label style="font-size:13px;font-weight:700">PDF पेज क्वालिटी चुनें:</label><select id="i2pMode" class="inp"><option value="print">🖨️ Print-Clear Color (असली प्रिंट जैसा साफ, रंग सहित)</option><option value="orig">Normal Original Photo (जैसा फोटो है वैसा)</option></select>';
   else if(id==='scan') eb.innerHTML='<label style="font-size:13px;font-weight:700">Scan मोड चुनें:</label><select id="scanSel" class="inp"><option value="bw">Black & White Document Scan (Saaf)</option><option value="sharp">Magic Color Enhance (HD)</option></select>';
   else if(id==='sign') eb.innerHTML='<label style="font-size:13px;font-weight:700">नीचे बॉक्स में उंगली से अपना Signature करें:</label><canvas id="sigCvs" class="draw" width="320" height="120"></canvas><button type="button" onclick="clearSig()" style="padding:6px 12px;border-radius:8px;border:1px solid #94a3b8;background:#fff;font-size:12px;margin-bottom:10px">Clear Signature</button>';
   if(id==='sign') setTimeout(initSig,50);
@@ -200,7 +217,7 @@ function renderList(){
   }else tb.style.display='none';
   box.innerHTML=selFiles.map((f,i)=>`<div class="item"><div class="item-txt">File ${i+1} - ${fmtSz(f.size)}<br><span style="font-size:11px;color:var(--sub)">${f.name}</span></div><div class="m-btns">${selFiles.length>1?`<button onclick="moveFile(${i},-1)">↑</button><button onclick="moveFile(${i},1)">↓</button>`:''}<button onclick="delFile(${i})" style="color:#dc2626">✕</button></div></div>`).join('');
   document.getElementById('runBtn').disabled=(curTool==='merge'?selFiles.length<2:selFiles.length<1);
-  document.getElementById('resBox').style.display='none';
+  document.getElementById('resBox').style.display='none';document.getElementById('guideBox').style.display='none';
 }
 
 async function fileToUrl(f){return new Promise(r=>{const rd=new FileReader();rd.onload=()=>r(rd.result);rd.readAsDataURL(f);});}
@@ -241,7 +258,7 @@ async function loadDelPages(f){
 function togPg(idx,chk){if(chk){if(!keepPages.includes(idx))keepPages.push(idx);}else keepPages=keepPages.filter(x=>x!==idx);}
 async function setupAadhaarUI(f){
   const u=await fileToUrl(f);
-  document.getElementById('extraBox').innerHTML=`<p style="font-size:12px;font-weight:700">काले बॉक्स को आधार के पहले 8 अंकों पर सेट करें:</p><img src="${u}" style="width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin:6px 0"><label style="font-size:12px">ऊपर-नीचे (Y): <input type="range" id="aadY" min="5" max="90" value="55" style="width:100%"></label><label style="font-size:12px">बाएं-दाएं (X): <input type="range" id="aadX" min="5" max="70" value="22" style="width:100%"></label>`;
+  document.getElementById('extraBox').innerHTML=`<p style="font-size:12px;font-weight:700;color:#2563eb">Live Preview: स्लाइडर से XXXX XXXX को पहले 8 अंकों पर सेट करें:</p><div style="position:relative;display:inline-block;width:100%;margin:6px 0;border-radius:8px;overflow:hidden;border:1px solid #cbd5e1"><img id="aadImg" src="${u}" style="width:100%;display:block"><div id="aadBar" style="position:absolute;left:22%;top:55%;width:36%;height:8%;background:#ffffff;border:1.5px solid #0f172a;color:#0f172a;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:11px;letter-spacing:1px;border-radius:3px">XXXX XXXX</div></div><label style="font-size:12px">ऊपर-नीचे (Y): <input type="range" id="aadY" min="5" max="92" value="55" oninput="updAad()" style="width:100%"></label><label style="font-size:12px">बाएं-दाएं (X): <input type="range" id="aadX" min="2" max="80" value="22" oninput="updAad()" style="width:100%"></label><label style="font-size:12px">चौड़ाई (Width): <input type="range" id="aadW" min="15" max="60" value="36" oninput="updAad()" style="width:100%"></label>`;window.updAad=()=>{const b=document.getElementById('aadBar');if(!b)return;b.style.top=document.getElementById('aadY').value+'%';b.style.left=document.getElementById('aadX').value+'%';b.style.width=document.getElementById('aadW').value+'%';};
 }
 
 async function runTool(){
@@ -265,8 +282,13 @@ async function runTool(){
       const c=document.createElement('canvas');c.width=600;c.height=600;const x=c.getContext('2d');
       x.fillStyle='#ffffff';x.fillRect(0,0,600,600);
       const bdr=document.getElementById('bdrSel').value,pad=bdr==='none'?0:18;
-      const s=Math.min(im.width,im.height);
-      x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,pad,pad,600-pad*2,600-pad*2);
+      const z=(parseInt(document.getElementById('pZoom')?.value)||100)/100,ox=(parseInt(document.getElementById('pOffX')?.value)||0)/100,oy=(parseInt(document.getElementById('pOffY')?.value)||0)/100,pq=document.getElementById('pQual')?.value||'studio';
+        if(pq==='studio') x.filter='contrast(115%) brightness(106%) saturate(112%)';
+        const base=Math.min(im.width,im.height),s=base/z;
+        const sx=Math.max(0,Math.min(im.width-s,(im.width-s)/2 - ox*base));
+        const sy=Math.max(0,Math.min(im.height-s,(im.height-s)/2 - oy*base));
+        x.drawImage(im,sx,sy,s,s,pad,pad,600-pad*2,600-pad*2);
+        x.filter='none';
       if(bdr==='black'){x.strokeStyle='#000';x.lineWidth=6;x.strokeRect(3,3,594,594);}
       const d=c.toDataURL('image/jpeg',0.95);
       outItems.push({name:'Passport_2x2_'+ts+'.jpg',b64:d.split(',')[1],mime:'image/jpeg',url:d});
@@ -275,8 +297,10 @@ async function runTool(){
       const u=await fileToUrl(selFiles[0]);const im=new Image();await new Promise(r=>{im.onload=r;im.src=u;});
       const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');
       x.drawImage(im,0,0);
-      const xp=(parseInt(document.getElementById('aadX').value)||22)/100,yp=(parseInt(document.getElementById('aadY').value)||55)/100;
-      x.fillStyle='#000000';x.fillRect(im.width*xp,im.height*yp,im.width*0.42,im.height*0.11);
+      const xp=(parseInt(document.getElementById('aadX').value)||22)/100,yp=(parseInt(document.getElementById('aadY').value)||55)/100,wp=(parseInt(document.getElementById('aadW').value)||36)/100;
+        const bx=im.width*xp,by=im.height*yp,bw=im.width*wp,bh=im.height*0.08;
+        x.fillStyle='#ffffff';x.fillRect(bx,by,bw,bh);x.strokeStyle='#0f172a';x.lineWidth=Math.max(2,im.width*0.004);x.strokeRect(bx,by,bw,bh);
+        x.fillStyle='#0f172a';x.font='900 '+Math.round(bh*0.68)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('XXXX XXXX',bx+bw/2,by+bh/2);
       const d=c.toDataURL('image/jpeg',0.95);
       outItems.push({name:'Masked_Aadhaar_'+ts+'.jpg',b64:d.split(',')[1],mime:'image/jpeg',url:d});
     }else if(curTool==='scan'){
@@ -291,7 +315,21 @@ async function runTool(){
       const doc=await PDFLib.PDFDocument.create();
       for(let i=0;i<selFiles.length;i++){
         setProg(Math.round(((i+1)/selFiles.length)*100),'Creating PDF... '+(i+1)+'/'+selFiles.length);
-        const jpg=await doc.embedJpg(await toHDJpeg(selFiles[i],0.94,2400));
+        const i2pM=document.getElementById('i2pMode')?.value||'print';
+        let jpgBytes;
+        if(i2pM==='print'){
+          const u=await fileToUrl(selFiles[i]);const im=new Image();await new Promise(r=>{im.onload=r;im.src=u;});
+          const sc=Math.min(1,2400/Math.max(im.width,im.height));
+          const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
+          const x=c.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height);
+          x.filter='contrast(138%) brightness(108%) saturate(122%)';
+          x.drawImage(im,0,0,c.width,c.height);
+          const b64=c.toDataURL('image/jpeg',0.94).split(',')[1];
+          jpgBytes=Uint8Array.from(atob(b64),ch=>ch.charCodeAt(0));
+        }else{
+          jpgBytes=await toHDJpeg(selFiles[i],0.94,2400);
+        }
+        const jpg=await doc.embedJpg(jpgBytes);
         const p=doc.addPage([jpg.width,jpg.height]);p.drawImage(jpg,{x:0,y:0,width:jpg.width,height:jpg.height});
       }
       const b64=await doc.saveAsBase64();
