@@ -275,7 +275,7 @@ async function loadDelPages(f){
 function togPg(idx,chk){if(chk){if(!keepPages.includes(idx))keepPages.push(idx);}else keepPages=keepPages.filter(x=>x!==idx);}
 async function setupAadhaarUI(f){
   const u=await fileToUrl(f);
-  document.getElementById('extraBox').innerHTML=`<p style="font-size:12px;font-weight:700;color:#2563eb">Live Preview: स्लाइडर से XXXX XXXX को पहले 8 अंकों पर सेट करें:</p><div style="position:relative;display:inline-block;width:100%;margin:6px 0;border-radius:8px;overflow:hidden;border:1px solid #cbd5e1"><img id="aadImg" src="${u}" style="width:100%;display:block"><div id="aadBar" style="position:absolute;left:22%;top:55%;width:36%;height:8%;background:#ffffff;border:1.5px solid #0f172a;color:#0f172a;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:11px;letter-spacing:1px;border-radius:3px">XXXX XXXX</div></div><label style="font-size:12px">ऊपर-नीचे (Y): <input type="range" id="aadY" min="5" max="92" value="55" oninput="updAad()" style="width:100%"></label><label style="font-size:12px">बाएं-दाएं (X): <input type="range" id="aadX" min="2" max="80" value="22" oninput="updAad()" style="width:100%"></label><label style="font-size:12px">चौड़ाई (Width): <input type="range" id="aadW" min="15" max="60" value="36" oninput="updAad()" style="width:100%"></label>`;window.updAad=()=>{const b=document.getElementById('aadBar');if(!b)return;b.style.top=document.getElementById('aadY').value+'%';b.style.left=document.getElementById('aadX').value+'%';b.style.width=document.getElementById('aadW').value+'%';};
+  document.getElementById('extraBox').innerHTML=`<p style="font-size:12px;font-weight:700;color:#2563eb">Live Preview: स्लाइडर से XXXX XXXX को पहले 8 अंकों पर सेट करें:</p><div style="position:relative;display:inline-block;width:100%;margin:6px 0;border-radius:8px;overflow:hidden;border:1px solid #cbd5e1"><img id="aadImg" src="${u}" style="width:100%;display:block"><div id="aadBar" style="position:absolute;left:22%;top:55%;width:36%;height:8%;background:#ffffff;border:1.5px solid #0f172a;color:#0f172a;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:11px;letter-spacing:1px;border-radius:3px">XXXX XXXX</div></div><label style="font-size:12px">ऊपर-नीचे (Y): <input type="range" id="aadY" min="5" max="92" value="55" oninput="updAad()" style="width:100%"></label><label style="font-size:12px">बाएं-दाएं (X): <input type="range" id="aadX" min="2" max="80" value="22" oninput="updAad()" style="width:100%"></label><label style="font-size:12px">चौड़ाई (Width): <input type="range" id="aadW" min="15" max="60" value="36" oninput="updAad()" style="width:100%"></label>`;window.updAad=()=>{const b=document.getElementById('aadBar');if(!b)return;b.style.top=document.getElementById('aadY')?.value+'%';b.style.left=document.getElementById('aadX')?.value+'%';b.style.width=document.getElementById('aadW')?.value+'%';};
 }
 
 async function runTool(){
@@ -285,11 +285,11 @@ async function runTool(){
     const ts=Date.now();
     if(curTool==='kb'){
       setProg(50,'Photo Compress हो रही है...');
-      const d=await compressKB(selFiles[0],parseInt(document.getElementById('kbVal').value)||50);
+      const d=await compressKB(selFiles[0],parseInt(document.getElementById('kbVal')?.value)||50);
       outItems.push({name:'File_KB_'+ts+'.jpg',b64:d.split(',')[1],mime:'image/jpeg',url:d});
     }else if(curTool==='sarkari'){
       setProg(50,'Sarkari Form साइज बन रहा है...');
-      const v=document.getElementById('examSel').value;
+      const v=document.getElementById('examSel')?.value;
       const cfg={up_p:[45,350,450],up_s:[15,300,100],ssc:[35,300,400],rly:[40,320,400],upb:[30,250,300]}[v];
       const d=await compressKB(selFiles[0],cfg[0],cfg[1],cfg[2]);
       outItems.push({name:'Sarkari_Form_'+ts+'.jpg',b64:d.split(',')[1],mime:'image/jpeg',url:d});
@@ -298,7 +298,7 @@ async function runTool(){
       const u=await fileToUrl(selFiles[0]);const im=new Image();await new Promise(r=>{im.onload=r;im.src=u;});
       const c=document.createElement('canvas');c.width=600;c.height=600;const x=c.getContext('2d');
       x.fillStyle='#ffffff';x.fillRect(0,0,600,600);
-      const bdr=document.getElementById('bdrSel').value,pad=bdr==='none'?0:18;
+      const bdr=document.getElementById('bdrSel')?.value,pad=bdr==='none'?0:18;
       const z=(parseInt(document.getElementById('pZoom')?.value)||100)/100,ox=(parseInt(document.getElementById('pOffX')?.value)||0)/100,oy=(parseInt(document.getElementById('pOffY')?.value)||0)/100,pq=document.getElementById('pQual')?.value||'studio';
         if(pq==='studio') x.filter='contrast(115%) brightness(106%) saturate(112%)';
         const base=Math.min(im.width,im.height),s=base/z;
@@ -314,7 +314,7 @@ async function runTool(){
       const u=await fileToUrl(selFiles[0]);const im=new Image();await new Promise(r=>{im.onload=r;im.src=u;});
       const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');
       x.drawImage(im,0,0);
-      const xp=(parseInt(document.getElementById('aadX').value)||22)/100,yp=(parseInt(document.getElementById('aadY').value)||55)/100,wp=(parseInt(document.getElementById('aadW').value)||36)/100;
+      const xp=(parseInt(document.getElementById('aadX')?.value)||22)/100,yp=(parseInt(document.getElementById('aadY')?.value)||55)/100,wp=(parseInt(document.getElementById('aadW')?.value)||36)/100;
         const bx=im.width*xp,by=im.height*yp,bw=im.width*wp,bh=im.height*0.08;
         x.fillStyle='#ffffff';x.fillRect(bx,by,bw,bh);x.strokeStyle='#0f172a';x.lineWidth=Math.max(2,im.width*0.004);x.strokeRect(bx,by,bw,bh);
         x.fillStyle='#0f172a';x.font='900 '+Math.round(bh*0.68)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('XXXX XXXX',bx+bw/2,by+bh/2);
@@ -324,7 +324,7 @@ async function runTool(){
       setProg(50,'Document Scan साफ हो रहा है...');
       const u=await fileToUrl(selFiles[0]);const im=new Image();await new Promise(r=>{im.onload=r;im.src=u;});
       const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');
-      const mode=document.getElementById('scanSel').value;
+      const mode=document.getElementById('scanSel')?.value;
       x.filter=mode==='bw'?'grayscale(100%) contrast(185%) brightness(112%)':'contrast(135%) saturate(120%) brightness(105%)';
       x.drawImage(im,0,0);const d=c.toDataURL('image/jpeg',0.94);
       outItems.push({name:'Scanned_Doc_'+ts+'.jpg',b64:d.split(',')[1],mime:'image/jpeg',url:d});
@@ -374,7 +374,7 @@ async function runTool(){
       const b64=await merged.saveAsBase64();
       outItems.push({name:'Merged_PDF_'+ts+'.pdf',b64:b64,mime:'application/pdf',url:'data:application/pdf;base64,'+b64});
     }else if(curTool==='compress'||curTool==='wa_pdf'){
-      const q=curTool==='wa_pdf'?0.42:parseFloat(document.getElementById('qVal').value)||0.6;
+      const q=curTool==='wa_pdf'?0.42:parseFloat(document.getElementById('qVal')?.value)||0.6;
       const sc=curTool==='wa_pdf'?1.25:1.85;
       const pdf=await pdfjsLib.getDocument({data:await selFiles[0].arrayBuffer()}).promise;
       const outD=await PDFLib.PDFDocument.create();
@@ -390,7 +390,7 @@ async function runTool(){
       outItems.push({name:(curTool==='wa_pdf'?'WhatsApp_PDF_':'Compressed_PDF_')+ts+'.pdf',b64:b64,mime:'application/pdf',url:'data:application/pdf;base64,'+b64});
     }else if(curTool==='protect'){
       setProg(60,'Password लॉक लग रहा है...');
-      const pwd=(document.getElementById('pwdVal').value||'').trim();if(!pwd)throw new Error('कृपया पासवर्ड लिखें');
+      const pwd=(document.getElementById('pwdVal')?.value||'').trim();if(!pwd)throw new Error('कृपया पासवर्ड लिखें');
       const mod=window.PdfEncMod||{};const fn=mod.encryptPDF||(mod.default&&mod.default.encryptPDF)||window.encryptPDF;
       const enc=await fn(new Uint8Array(await selFiles[0].arrayBuffer()),pwd,pwd);
       const b64=bytesB64(enc);
@@ -426,7 +426,7 @@ async function runTool(){
 }
 async function saveFiles(){
   const cap=window.Capacitor;
-  const custom=(document.getElementById('renameIn').value||'').trim().replace(/[^a-zA-Z0-9_\- ]/g,'_');
+  const custom=(document.getElementById('renameIn')?.value||'').trim().replace(/[^a-zA-Z0-9_\- ]/g,'_');
   for(let i=0;i<outItems.length;i++){
     const it=outItems[i], ext=it.mime==='application/pdf'?'.pdf':'.jpg';
     const fn=custom?(outItems.length>1?custom+'_'+(i+1)+ext:custom+ext):it.name;
