@@ -21,6 +21,11 @@ jobs:
           cp node_modules/pdfjs-dist/build/pdf.min.js www/js/
           cp node_modules/pdfjs-dist/build/pdf.worker.min.js www/js/
           npx esbuild node_modules/@pdfsmaller/pdf-encrypt-lite/dist/index.js --bundle --format=iife --global-name=PdfEncMod --outfile=www/js/encrypt.js
+          npm i tesseract.js@5.1.1 --no-save
+          cp node_modules/tesseract.js/dist/tesseract.min.js www/js/
+          cp node_modules/tesseract.js/dist/worker.min.js www/js/
+          cp node_modules/tesseract.js-core/tesseract-core-simd.wasm.js www/js/tesseract-core.wasm.js 2>/dev/null || cp node_modules/tesseract.js-core/tesseract-core.wasm.js www/js/
+          curl -sL https://projectnaptha.com -o www/js/eng.traineddata.gz
           [ -d android ] || npx cap add android
           npx cap sync android
           mkdir -p android/app/src/main/assets/public/js

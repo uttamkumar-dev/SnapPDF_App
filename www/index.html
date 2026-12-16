@@ -21,6 +21,7 @@ async function clearAllHist(){if(!confirm('Kya sach me saari History hatani hai?
 </script>
 <script src="js/pdf.min.js"></script>
 <script src="js/encrypt.js"></script>
+<script src="js/tesseract.min.js"></script>
 <style>
 :root{--bg:#f1f5f9;--card:#ffffff;--txt:#0f172a;--sub:#64748b;--bdr:#e2e8f0;--red:#e5322d;--soft:#f8fafc}
 body.dark{--bg:#0f172a;--card:#1e293b;--txt:#f8fafc;--sub:#94a3b8;--bdr:#334155;--soft:#0f172a}
@@ -275,7 +276,7 @@ async function loadDelPages(f){
 function togPg(idx,chk){if(chk){if(!keepPages.includes(idx))keepPages.push(idx);}else keepPages=keepPages.filter(x=>x!==idx);}
 async function setupAadhaarUI(f){
   const u=await fileToUrl(f);
-  document.getElementById('extraBox').innerHTML=`<p style="font-size:12px;font-weight:700;color:#2563eb">Live Preview: स्लाइडर से XXXX XXXX को पहले 8 अंकों पर सेट करें:</p><div style="position:relative;display:inline-block;width:100%;margin:6px 0;border-radius:8px;overflow:hidden;border:1px solid #cbd5e1"><img id="aadImg" src="${u}" style="width:100%;display:block"><div id="aadBar" style="position:absolute;left:22%;top:55%;width:36%;height:8%;background:#ffffff;border:1.5px solid #0f172a;color:#0f172a;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:11px;letter-spacing:1px;border-radius:3px">XXXX XXXX</div></div><label style="font-size:12px">ऊपर-नीचे (Y): <input type="range" id="aadY" min="5" max="92" value="55" oninput="updAad()" style="width:100%"></label><label style="font-size:12px">बाएं-दाएं (X): <input type="range" id="aadX" min="2" max="80" value="22" oninput="updAad()" style="width:100%"></label><label style="font-size:12px">चौड़ाई (Width): <input type="range" id="aadW" min="15" max="60" value="36" oninput="updAad()" style="width:100%"></label>`;window.updAad=()=>{const b=document.getElementById('aadBar');if(!b)return;b.style.top=document.getElementById('aadY')?.value+'%';b.style.left=document.getElementById('aadX')?.value+'%';b.style.width=document.getElementById('aadW')?.value+'%';};
+  document.getElementById('extraBox').innerHTML=`<p style="font-size:12px;font-weight:700;color:#2563eb">Live Preview: स्लाइडर से XXXX XXXX को पहले 8 अंकों पर सेट करें:</p><div style="position:relative;display:inline-block;width:100%;margin:6px 0;border-radius:8px;overflow:hidden;border:1px solid #cbd5e1"><img id="aadImg" src="${u}" style="width:100%;display:block"><div id="aadBar" style="position:absolute;left:22%;top:55%;width:36%;height:8%;background:#ffffff;border:1.5px solid #0f172a;color:#0f172a;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:11px;letter-spacing:1px;border-radius:3px">XXXX XXXX</div></div><label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px">🔒 कितना नंबर छिपाना है (Hide Digits): <select id="aadDigits" class="inp" style="margin-top:4px" onchange="updAad()"><option value="8" selected>पहले 8 अंक छिपाएं (XXXX XXXX 9378)</option><option value="12">पूरा 12 अंक छिपाएं (XXXX XXXX XXXX)</option><option value="4">पहले 4 अंक छिपाएं (XXXX 6074 9378)</option></select></label><label style="font-size:12px">ऊपर-नीचे (Y): <input type="range" id="aadY" min="5" max="92" value="55" oninput="updAad()" style="width:100%"></label><label style="font-size:12px">बाएं-दाएं (X): <input type="range" id="aadX" min="2" max="80" value="22" oninput="updAad()" style="width:100%"></label><label style="font-size:12px">चौड़ाई (Width): <input type="range" id="aadW" min="15" max="60" value="36" oninput="updAad()" style="width:100%"></label>`;window.updAad=()=>{const b=document.getElementById('aadBar');if(!b)return;b.style.top=document.getElementById('aadY')?.value+'%';b.style.left=document.getElementById('aadX')?.value+'%';b.style.width=document.getElementById('aadW')?.value+'%';};
 }
 
 async function runTool(){
@@ -314,10 +315,23 @@ async function runTool(){
       const u=await fileToUrl(selFiles[0]);const im=new Image();await new Promise(r=>{im.onload=r;im.src=u;});
       const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');
       x.drawImage(im,0,0);
-      const xp=(parseInt(document.getElementById('aadX')?.value)||22)/100,yp=(parseInt(document.getElementById('aadY')?.value)||55)/100,wp=(parseInt(document.getElementById('aadW')?.value)||36)/100;
-        const bx=im.width*xp,by=im.height*yp,bw=im.width*wp,bh=im.height*0.08;
+      const dig=parseInt(document.getElementById('aadDigits')?.value)||8;
+        const lbl=dig===12?'XXXX XXXX XXXX':(dig===4?'XXXX':'XXXX XXXX');
+        let bx=im.width*((parseInt(document.getElementById('aadX')?.value)||22)/100),by=im.height*((parseInt(document.getElementById('aadY')?.value)||55)/100),bw=im.width*((parseInt(document.getElementById('aadW')?.value)||36)/100)*(dig/8),bh=im.height*0.075;
+        if(window.Tesseract){try{
+          const w=await Tesseract.createWorker('eng',1,{workerPath:'js/worker.min.js',corePath:'js/tesseract-core.wasm.js',langPath:'js',gzip:true});
+          const res=await w.recognize(c);await w.terminate();
+          const lines=(res.data&&res.data.lines)||[];
+          for(const ln of lines){
+            const txt=(ln.text||'').replace(/[^0-9]/g,'');
+            if(txt.length===12&&!/vid/i.test(ln.text||'')){
+              const b=ln.bbox,fullW=b.x1-b.x0;
+              bx=b.x0-4;by=b.y0-4;bw=(fullW*(dig/12))+8;bh=(b.y1-b.y0)+8;break;
+            }
+          }
+        }catch(e){}}
         x.fillStyle='#ffffff';x.fillRect(bx,by,bw,bh);x.strokeStyle='#0f172a';x.lineWidth=Math.max(2,im.width*0.004);x.strokeRect(bx,by,bw,bh);
-        x.fillStyle='#0f172a';x.font='900 '+Math.round(bh*0.68)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('XXXX XXXX',bx+bw/2,by+bh/2);
+        x.fillStyle='#0f172a';x.font='900 '+Math.round(bh*0.68)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(lbl,bx+bw/2,by+bh/2);
       const d=c.toDataURL('image/jpeg',0.95);
       outItems.push({name:'Masked_Aadhaar_'+ts+'.jpg',b64:d.split(',')[1],mime:'image/jpeg',url:d});
     }else if(curTool==='scan'){
