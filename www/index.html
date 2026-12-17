@@ -319,7 +319,7 @@ async function runTool(){
         const lbl=dig===12?'XXXX XXXX XXXX':(dig===4?'XXXX':'XXXX XXXX');
         let bx=im.width*((parseInt(document.getElementById('aadX')?.value)||22)/100),by=im.height*((parseInt(document.getElementById('aadY')?.value)||55)/100),bw=im.width*((parseInt(document.getElementById('aadW')?.value)||36)/100)*(dig/8),bh=im.height*0.075;
         if(window.Tesseract){try{
-          const w=await Tesseract.createWorker('eng',1,{workerPath:'js/worker.min.js',corePath:'js/tesseract-core.wasm.js',langPath:'js',gzip:true});
+          const w=await Tesseract.createWorker('eng',1,{workerPath:'js/worker.min.js',corePath:'js/tesseract-core.wasm.js',langPath:'js',gzip:false});
           const res=await w.recognize(c);await w.terminate();
           const lines=(res.data&&res.data.lines)||[];
           for(const ln of lines){
